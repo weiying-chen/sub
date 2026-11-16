@@ -634,6 +634,31 @@ describe("runAnalysis output", () => {
     expect(output.some((metric) => metric.type === "NUMBER_STYLE")).toBe(false)
   })
 
+  it("reads a SUPER duration followed by a speaker name", async () => {
+    const text = [
+      "(2)Mom Yorn",
+      "/*SUPER:",
+      "居民｜孟元//",
+      "慈濟的一切 都讓人深感溫暖",
+      "*/",
+      "Everything Tzu Chi does is so heartwarming.",
+    ].join("\n")
+
+    const output = (await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+      ruleFilters: ["MAX_CPS"],
+      maxCps: 10,
+    })) as Metric[]
+
+    expect(output).toContainEqual(
+      expect.objectContaining({
+        type: "MAX_CPS",
+        durationFrames: 60,
+      })
+    )
+  })
+
   it("returns missing-translation findings for untranslated news blocks", async () => {
     const text = [
       "1_0001",

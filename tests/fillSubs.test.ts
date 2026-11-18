@@ -735,6 +735,18 @@ describe("fillSelectedTimestampLines", () => {
     expect(translations.some((line) => line.includes("16 to 25"))).toBe(true)
   })
 
+  it("keeps a from-to meridiem range together", () => {
+    const split = __testTakeLine(
+      "I stayed at the museum from 9 AM to 5 PM and let visitors come up and paint.",
+      39,
+      null,
+      false
+    )
+
+    expect(split.line).toBe("I stayed at the museum")
+    expect(split.rest).toBe("from 9 AM to 5 PM and let visitors come up and paint.")
+  })
+
   it("keeps numeric quantifiers with their amounts", () => {
     const split = __testTakeLine(
       "Each year, over 40,000 people seek treatment abroad.",

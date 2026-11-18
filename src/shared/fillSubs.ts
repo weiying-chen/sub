@@ -1545,6 +1545,27 @@ function normalizeTrailingNumericRange(
   return { line: left, rest: `${firstNumber} to ${trimmedRest}` }
 }
 
+function normalizeTrailingMeridiemRange(
+  line: string,
+  rest: string
+): { line: string; rest: string } {
+  const meridiemTime = String.raw`\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?`
+  const trimmedRest = rest.trimStart()
+  if (!new RegExp(`^${meridiemTime}(?=\\s|$)`, 'i').test(trimmedRest)) {
+    return { line, rest }
+  }
+
+  const match = line.trimEnd().match(
+    new RegExp(`^(.*?)(\\bfrom\\s+)?(${meridiemTime})\\s+to$`, 'i')
+  )
+  if (!match) return { line, rest }
+
+  const left = (match[1] ?? '').trimEnd()
+  const rangeStart = `${match[2] ?? ''}${match[3] ?? ''}`.trim()
+  if (!left || !rangeStart) return { line, rest }
+  return { line: left, rest: `${rangeStart} to ${trimmedRest}` }
+}
+
 function normalizeTrailingNumberedLabel(
   line: string,
   rest: string
@@ -1843,9 +1864,13 @@ function normalizeSplit(line: string, rest: string): { line: string; rest: strin
     numericAlternativeNormalized.line,
     numericAlternativeNormalized.rest
   )
-  const numberedLabelNormalized = normalizeTrailingNumberedLabel(
+  const meridiemRangeNormalized = normalizeTrailingMeridiemRange(
     numericRangeNormalized.line,
     numericRangeNormalized.rest
+  )
+  const numberedLabelNormalized = normalizeTrailingNumberedLabel(
+    meridiemRangeNormalized.line,
+    meridiemRangeNormalized.rest
   )
   const numericQuantifierNormalized = normalizeTrailingNumericQuantifier(
     numberedLabelNormalized.line,

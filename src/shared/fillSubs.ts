@@ -2290,6 +2290,14 @@ function adjustSplitForQuotes(
     return { line, rest }
   }
 
+  const closingQuoteBeforeNarration = rest.match(/^\s*"\s+(.+)$/s)
+  if (closingQuoteBeforeNarration) {
+    return {
+      line: hasTrailingDoubleQuote(line) ? line : `${line}"`,
+      rest: closingQuoteBeforeNarration[1] ?? '',
+    }
+  }
+
   let nextLine = line
   let nextRest = rest
   if (!hasTrailingDoubleQuote(nextLine)) {

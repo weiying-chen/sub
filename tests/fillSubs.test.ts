@@ -2149,11 +2149,36 @@ describe("fillSelectedTimestampLines", () => {
     inline: true,
     maxChars: 54,
   })
+
   const translations = result.lines.filter((line) => !line.includes("\t"))
 
   expect(translations).toEqual([
     `"chemotherapy."`,
     `The new lump left him really worried.`,
+  ])
+  })
+
+  it("keeps curly quoted text separate from trailing narration", () => {
+  const lines = [
+    "00:11:27:21\t00:11:31:24\t目前你看到了十二個句子",
+    "00:11:31:24\t00:11:34:11\t都是以我喜歡為開頭",
+    "00:11:34:11\t00:11:36:04\t非常地簡單",
+  ]
+  const paragraph =
+    `You can now see 12 sentences, all starting with “I like.” It's very simple.`
+
+  const result = fillSelectedTimestampLines(
+    lines,
+    new Set(lines.map((_, index) => index)),
+    paragraph,
+    { inline: true, maxChars: 54 }
+  )
+  const translations = result.lines.filter((line) => !line.includes("\t"))
+
+  expect(translations).toEqual([
+    "You can now see 12 sentences,",
+    `all starting with "I like."`,
+    "It's very simple.",
   ])
   })
 

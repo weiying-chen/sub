@@ -1,5 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises"
+import { mkdtemp, mkdir, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -57,6 +57,47 @@ describe("watch-all CLI", () => {
       await waitForOutput(child, output, /Waiting for changes/)
       await writeFile(filePath, "Updated text.", "utf8")
       await waitForOutput(child, output, /watching .*body\.txt \(news\)[\s\S]*OK/)
+      expect(child.exitCode).toBeNull()
+    } finally {
+      child.kill("SIGTERM")
+    }
+  }, 10000)
+
+  it("promotes an edited project outside the recent set", async () => {
+    const root = await mkdtemp(join(tmpdir(), "watch-all-recent-"))
+    const subsDir = join(root, "subs")
+    const projects = ["older", "middle", "newest"]
+    await mkdir(subsDir)
+    for (const [index, project] of projects.entries()) {
+      const projectDir = join(subsDir, project)
+      await mkdir(projectDir)
+      await writeFile(join(projectDir, "episode.txt"), "Initial text.", "utf8")
+      const modified = new Date(1_700_000_000_000 + index * 1000)
+      await utimes(projectDir, modified, modified)
+    }
+
+    const child = spawn(
+      process.execPath,
+      ["--import", "tsx", "src/cli/watchAll.ts", root],
+      {
+        cwd: process.cwd(),
+        env: { ...process.env, FORCE_COLOR: "0" },
+        stdio: "pipe",
+      }
+    )
+    const output = { value: "" }
+    child.stdout.on("data", (chunk) => {
+      output.value += String(chunk)
+    })
+    child.stderr.on("data", (chunk) => {
+      output.value += String(chunk)
+    })
+
+    try {
+      await waitForOutput(child, output, /Waiting for changes/)
+      const olderFile = join(subsDir, "older", "episode.txt")
+      await writeFile(olderFile, "Updated text.", "utf8")
+      await waitForOutput(child, output, /watching .*older\/episode\.txt \(subs\)/)
       expect(child.exitCode).toBeNull()
     } finally {
       child.kill("SIGTERM")

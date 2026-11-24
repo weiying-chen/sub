@@ -13,6 +13,12 @@ export type WatchAllArgs = {
   maxCps: number | null
   minCps: number | null
   joinCompleteSentences: boolean
+  watchEntireTree: boolean
+}
+
+export type ProjectFolder = {
+  path: string
+  modifiedMs: number
 }
 
 export type WatchAllTarget = {
@@ -47,7 +53,19 @@ export function parseWatchAllArgs(argv: string[]): WatchAllArgs {
     maxCps: shared.maxCps,
     minCps: shared.minCps,
     joinCompleteSentences: shared.joinCompleteSentences,
+    watchEntireTree: argv.includes('--all'),
   }
+}
+
+export function selectRecentProjectFolders(
+  folders: ProjectFolder[],
+  limit: number
+): string[] {
+  return folders
+    .filter(({ path }) => !basename(path).startsWith('.'))
+    .sort((left, right) => right.modifiedMs - left.modifiedMs)
+    .slice(0, limit)
+    .map(({ path }) => path)
 }
 
 function inferredProfileType(

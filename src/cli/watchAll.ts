@@ -1,6 +1,7 @@
 #!/usr/bin/env -S sh -c 'script=$(readlink -f "$1" 2>/dev/null || printf "%s" "$1"); shift; exec "$(dirname "$script")/../../node_modules/.bin/tsx" "$script" "$@"' sh
 import { existsSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { readdir, stat } from 'node:fs/promises'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import chokidar, { type FSWatcher } from 'chokidar'
 
@@ -9,6 +10,7 @@ import { shouldRunForWatchEvent } from './watchEvents'
 import {
   parseWatchAllArgs,
   resolveWatchAllTarget,
+  selectRecentProjectFolders,
   type WatchAllArgs,
   type WatchAllTarget,
 } from './watchAllCore'
@@ -17,7 +19,8 @@ import { createWatchReporter } from './watchReporter'
 import { normalizeRuleFilters } from './watchRuleFilters'
 
 const USAGE =
-  'Usage: watch-all <root> [--type subs|news|dramas|docs|text] [--rule NAME] [--no-warn] [--ignore-empty-lines] [--max-cps number] [--min-cps number] [--join-fragments-only]'
+  'Usage: watch-all <root> [--all] [--type subs|news|dramas|docs|text] [--rule NAME] [--no-warn] [--ignore-empty-lines] [--max-cps number] [--min-cps number] [--join-fragments-only]'
+const RECENT_PROJECT_LIMIT = 2
 const AUTO_PROFILE_TYPES: WatchProfile['type'][] = [
   'news',
   'subs',
@@ -29,6 +32,10 @@ function clearScreen() {
   process.stdout.write('\x1b[2J\x1b[H')
 }
 
+function isHiddenPath(path: string) {
+  return basename(path).startsWith('.')
+}
+
 function watchRoots(rootPath: string, explicitType: string | null): string[] {
   const root = resolve(rootPath)
   if (explicitType || AUTO_PROFILE_TYPES.includes(basename(root) as WatchProfile['type'])) {
@@ -37,6 +44,36 @@ function watchRoots(rootPath: string, explicitType: string | null): string[] {
   return AUTO_PROFILE_TYPES
     .map((type) => join(root, type))
     .filter((path) => existsSync(path))
+}
+
+async function recentProjectRoots(categoryRoots: string[]): Promise<string[]> {
+  const roots: string[] = []
+  for (const categoryRoot of categoryRoots) {
+    const entries = await readdir(categoryRoot, { withFileTypes: true })
+    const folders = await Promise.all(
+      entries
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+        .map(async (entry) => {
+          const path = join(categoryRoot, entry.name)
+          return { path, modifiedMs: (await stat(path)).mtimeMs }
+        })
+    )
+    roots.push(...selectRecentProjectFolders(folders, RECENT_PROJECT_LIMIT))
+  }
+  return roots
+}
+
+function projectRootForChange(categoryRoots: string[], changedPath: string) {
+  for (const categoryRoot of categoryRoots) {
+    const pathWithinCategory = relative(categoryRoot, changedPath)
+    if (pathWithinCategory.startsWith('..')) continue
+    const firstPart = pathWithinCategory.split(/[\\/]+/)[0]
+    if (!firstPart || firstPart.startsWith('.')) return null
+    return dirname(changedPath) === categoryRoot
+      ? null
+      : join(categoryRoot, firstPart)
+  }
+  return null
 }
 
 function reporterOptions(args: WatchAllArgs) {
@@ -55,10 +92,14 @@ export async function watchAll(
   args: WatchAllArgs
 ): Promise<FSWatcher> {
   const root = resolve(rootPath)
-  const roots = watchRoots(root, args.type)
-  if (roots.length === 0) {
+  const categoryRoots = watchRoots(root, args.type)
+  if (categoryRoots.length === 0) {
     throw new Error(`No supported watch folders found under ${root}`)
   }
+  const usesRecentProjects = !args.type && !args.watchEntireTree
+  const roots = usesRecentProjects
+    ? await recentProjectRoots(categoryRoots)
+    : categoryRoots
 
   const reporters = new Map<WatchProfile['type'], Reporter>()
   const getReporter = (target: WatchAllTarget): Reporter => {
@@ -90,6 +131,7 @@ export async function watchAll(
   }
 
   const watcher = chokidar.watch(roots, {
+    ignored: isHiddenPath,
     ignoreInitial: true,
     awaitWriteFinish: {
       stabilityThreshold: 80,
@@ -97,11 +139,31 @@ export async function watchAll(
     },
   })
 
+  const activeProjects = new Map<string, string[]>()
+  if (usesRecentProjects) {
+    for (const categoryRoot of categoryRoots) {
+      activeProjects.set(
+        categoryRoot,
+        roots.filter((path) => dirname(path) === categoryRoot)
+      )
+    }
+  }
+
+  let discoveryWatcher: FSWatcher | null = null
+
   let ready = false
-  watcher.on('ready', () => {
+  let activeReady = roots.length === 0
+  let discoveryReady = !usesRecentProjects
+  const announceReady = () => {
+    if (ready || !activeReady || !discoveryReady) return
     ready = true
-    console.log(`watching ${root} (all)`)
+    const scope = usesRecentProjects ? 'recent 2 per folder' : 'all'
+    console.log(`watching ${root} (${scope})`)
     console.log('Waiting for changes...')
+  }
+  watcher.on('ready', () => {
+    activeReady = true
+    announceReady()
   })
   watcher.on('all', (event, changedPath) => {
     if (!shouldRunForWatchEvent(event, ready)) return
@@ -113,6 +175,52 @@ export async function watchAll(
     const message = err instanceof Error ? err.message : String(err)
     console.error(`WATCHER_ERROR ${message}`)
   })
+
+  if (usesRecentProjects) {
+    discoveryWatcher = chokidar.watch(categoryRoots, {
+      depth: 1,
+      ignored: isHiddenPath,
+      ignoreInitial: true,
+      awaitWriteFinish: {
+        stabilityThreshold: 80,
+        pollInterval: 20,
+      },
+    })
+    discoveryWatcher.on('all', (event, changedPath) => {
+      if (!shouldRunForWatchEvent(event, ready)) return
+      const projectRoot = projectRootForChange(categoryRoots, changedPath)
+      if (projectRoot) {
+        const categoryRoot = dirname(projectRoot)
+        const projects = activeProjects.get(categoryRoot) ?? []
+        if (projects.includes(projectRoot)) return
+        const nextProjects = [projectRoot, ...projects].slice(
+          0,
+          RECENT_PROJECT_LIMIT
+        )
+        const removed = projects.filter((path) => !nextProjects.includes(path))
+        activeProjects.set(categoryRoot, nextProjects)
+        watcher.add(projectRoot)
+        if (removed.length > 0) void watcher.unwatch(removed)
+      }
+      const target = resolveWatchAllTarget(root, changedPath, args.type)
+      if (!target) return
+      queue = queue.then(() => runTarget(target))
+    })
+    discoveryWatcher.on('ready', () => {
+      discoveryReady = true
+      announceReady()
+    })
+    discoveryWatcher.on('error', (err) => {
+      const message = err instanceof Error ? err.message : String(err)
+      console.error(`WATCHER_ERROR ${message}`)
+    })
+
+    const closeActiveWatcher = watcher.close.bind(watcher)
+    watcher.close = async () => {
+      await discoveryWatcher?.close()
+      return closeActiveWatcher()
+    }
+  }
 
   return watcher
 }

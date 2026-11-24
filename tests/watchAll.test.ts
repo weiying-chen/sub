@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest"
 import {
   parseWatchAllArgs,
   resolveWatchAllTarget,
+  selectRecentProjectFolders,
 } from "../src/cli/watchAllCore"
 
 describe("watch-all CLI", () => {
@@ -39,7 +40,39 @@ describe("watch-all CLI", () => {
       maxCps: null,
       minCps: null,
       joinCompleteSentences: false,
+      watchEntireTree: false,
     })
+  })
+
+  it("supports watching the entire tree explicitly", () => {
+    expect(parseWatchAllArgs(["/work/text", "--all"])).toMatchObject({
+      watchEntireTree: true,
+    })
+  })
+
+  it("selects the two most recently modified project folders", () => {
+    expect(
+      selectRecentProjectFolders(
+        [
+          { path: "/work/text/subs/older", modifiedMs: 10 },
+          { path: "/work/text/subs/newest", modifiedMs: 30 },
+          { path: "/work/text/subs/middle", modifiedMs: 20 },
+        ],
+        2
+      )
+    ).toEqual(["/work/text/subs/newest", "/work/text/subs/middle"])
+  })
+
+  it("ignores hidden folders when selecting recent projects", () => {
+    expect(
+      selectRecentProjectFolders(
+        [
+          { path: "/work/text/subs/.git", modifiedMs: 30 },
+          { path: "/work/text/subs/current", modifiedMs: 20 },
+        ],
+        2
+      )
+    ).toEqual(["/work/text/subs/current"])
   })
 
   it("supports an explicitly typed subtree", () => {

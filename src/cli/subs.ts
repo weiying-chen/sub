@@ -2,7 +2,7 @@ import { basename, dirname, extname, join } from 'node:path'
 
 import { sortFindingsWithIndex } from '../shared/findingsSort'
 import type { Finding, Metric } from '../analysis/types'
-import type { Reporter } from './watch'
+import type { Reporter } from './reporter'
 import { findMarkerScope } from './markerScope'
 import { runAnalysis } from './runAnalysis'
 import { formatCliFindingValue } from './findingValueFormat'

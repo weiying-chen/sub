@@ -2,7 +2,7 @@ import type { Finding, Metric } from '../analysis/types'
 import { readTextFile } from './readTextFile'
 import { formatCliFindingValue } from './findingValueFormat'
 import { formatCliNumber } from './numberFormat'
-import type { Reporter } from './watch'
+import type { Reporter } from './reporter'
 import { runAnalysis } from './runAnalysis'
 
 const RESET = '\x1b[0m'

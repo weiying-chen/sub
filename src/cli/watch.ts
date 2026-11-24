@@ -1,16 +1,11 @@
 import chokidar from 'chokidar'
 
-import { createNewsReporter } from './news'
-import { createSubsReporter } from './subs'
+import type { Reporter } from './reporter'
 import { parseArgs } from './watchArgs'
 import { normalizeRuleFilters } from './watchRuleFilters'
 import { shouldRunForWatchEvent } from './watchEvents'
 import { resolveWatchProfile } from './watchProfiles'
-
-export type Reporter = (
-  path: string,
-  helpers: { clearScreen: () => void }
-) => Promise<void>
+import { createWatchReporter } from './watchReporter'
 
 type WatchOptions = {
   label?: string
@@ -128,26 +123,15 @@ if (!profile.supportsBaseline && baselinePath) {
 
 const ruleFiltersOrUndefined = normalizeRuleFilters(ruleFilters)
 
-const reporter =
-  profile.reporter === 'news'
-    ? createNewsReporter({ includeWarnings, ruleFilters: ruleFiltersOrUndefined })
-    : createSubsReporter({
-        includeWarnings,
-        ruleFilters: ruleFiltersOrUndefined,
-        baselinePath: baselinePath ?? undefined,
-        ignoreEmptyLines,
-        maxCps: maxCps ?? undefined,
-        minCps: minCps ?? undefined,
-        maxChars: profile.maxChars,
-        joinCompleteSentences,
-        analysisType:
-          profile.type === 'docs'
-            ? 'docs'
-            : profile.type === 'text'
-              ? 'text'
-              : 'subs',
-        useSiblingBaseline: profile.supportsBaseline,
-      })
+const reporter = createWatchReporter(profile, {
+  includeWarnings,
+  ruleFilters: ruleFiltersOrUndefined,
+  baselinePath: baselinePath ?? undefined,
+  ignoreEmptyLines,
+  maxCps: maxCps ?? undefined,
+  minCps: minCps ?? undefined,
+  joinCompleteSentences,
+})
 
 const label = profile.label
 

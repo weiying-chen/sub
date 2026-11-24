@@ -148,11 +148,11 @@ describe("buildAnalysisOutput maxChars override", () => {
     expect(newsFindings.some((f) => f.type === "MAX_CHARS")).toBe(true)
   })
 
-  it("limits news SUPER text to 42 characters", () => {
+  it("limits news SUPER text to 45 characters", () => {
     const text = [
       "/*SUPER:",
       "*/",
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "a".repeat(46),
     ].join("\n")
 
     const findings = buildAnalysisOutput({

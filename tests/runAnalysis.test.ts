@@ -871,7 +871,7 @@ describe("runAnalysis output", () => {
     expect(output.some((metric) => metric.type === "NEWS_MARKER")).toBe(false)
   })
 
-  it("returns PEOPLE findings for swapped name-title order and title case", async () => {
+  it("returns PEOPLE findings for swapped order and inconsistent title casing", async () => {
     const text = [
       "PEOPLE:",
       "病患 | 王大明",
@@ -880,7 +880,7 @@ describe("runAnalysis output", () => {
       "",
       "醫師 | 陳醫師",
       "Dr. Chen",
-      "Chief Physician",
+      "Chief physician Director",
     ].join("\n")
 
     const output = (await runAnalysis(text, {
@@ -897,7 +897,7 @@ describe("runAnalysis output", () => {
       {
         type: "PEOPLE",
         lineIndex: 7,
-        ruleCode: "TITLE_NOT_SENTENCE_CASE",
+        ruleCode: "TITLE_CAPITALIZATION_INCONSISTENT",
       },
     ])
   })
@@ -918,17 +918,41 @@ describe("runAnalysis output", () => {
     expect(
       output.some(
         (metric) =>
-          metric.type === "PEOPLE" && metric.ruleCode === "TITLE_NOT_SENTENCE_CASE"
+          metric.type === "PEOPLE" &&
+          metric.ruleCode === "TITLE_CAPITALIZATION_INCONSISTENT"
       )
     ).toBe(false)
   })
 
-  it("still flags role-style title case in PEOPLE titles", async () => {
+  it("allows official PEOPLE titles in title case", async () => {
+    const text = [
+      "PEOPLE:",
+      "慈濟北加州分會副執行長 | 段岱佳",
+      "Tina Tuan",
+      "Deputy Executive Director",
+      "Tzu Chi USA Northwest Region",
+    ].join("\n")
+
+    const output = (await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+    })) as Metric[]
+
+    expect(
+      output.some(
+        (metric) =>
+          metric.type === "PEOPLE" &&
+          metric.ruleCode === "TITLE_CAPITALIZATION_INCONSISTENT"
+      )
+    ).toBe(false)
+  })
+
+  it("still flags inconsistent casing in PEOPLE titles", async () => {
     const text = [
       "PEOPLE:",
       "行政主管 | 王大明",
       "Alex Wang",
-      "Vice President",
+      "Deputy executive Director",
     ].join("\n")
 
     const output = (await runAnalysis(text, {
@@ -940,7 +964,7 @@ describe("runAnalysis output", () => {
       {
         type: "PEOPLE",
         lineIndex: 3,
-        ruleCode: "TITLE_NOT_SENTENCE_CASE",
+        ruleCode: "TITLE_CAPITALIZATION_INCONSISTENT",
       },
     ])
   })
@@ -997,7 +1021,8 @@ describe("runAnalysis output", () => {
     expect(
       output.some(
         (metric) =>
-          metric.type === "PEOPLE" && metric.ruleCode === "TITLE_NOT_SENTENCE_CASE"
+          metric.type === "PEOPLE" &&
+          metric.ruleCode === "TITLE_CAPITALIZATION_INCONSISTENT"
       )
     ).toBe(false)
   })

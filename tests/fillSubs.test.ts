@@ -255,6 +255,29 @@ describe("fillSelectedTimestampLines", () => {
   expect(result.remaining).toBe("")
   })
 
+  it("uses a colon when a split introduces quoted dialogue", () => {
+    const lines = [
+      "00:00:01:00\t00:00:02:00\tMarker",
+      "00:00:02:00\t00:00:03:00\tMarker",
+    ]
+    const selected = new Set([0, 1])
+
+    const result = fillSelectedTimestampLines(
+      lines,
+      selected,
+      'He said, "Hello there."',
+      { maxChars: 14, inline: false }
+    )
+
+    expect(result.lines).toEqual([
+      "00:00:01:00\t00:00:02:00\tMarker",
+      "He said:",
+      "00:00:02:00\t00:00:03:00\tMarker",
+      '"Hello there."',
+    ])
+    expect(result.remaining).toBe("")
+  })
+
   it("keeps a new opening quote after a dash on the next line", () => {
   const lines = [
     "00:01:11:03\t00:01:13:02\tMarker",
@@ -574,8 +597,8 @@ describe("fillSelectedTimestampLines", () => {
   )
 
   const translations = result.lines.filter((line) => !line.includes("\t"))
-  expect(translations[0]).toBe("The first is people saying,")
-  expect(translations[1]).toBe("The first is people saying,")
+  expect(translations[0]).toBe("The first is people saying:")
+  expect(translations[1]).toBe("The first is people saying:")
   expect(translations[2]).toBe('"I work with introverts and have no idea what"')
   expect(result.remaining).toBe("")
   })
@@ -2770,8 +2793,8 @@ describe("fillSelectedTimestampLines", () => {
   const translations = result.lines.filter((line) => !line.includes("\t"))
 
   expect(translations).toEqual([
-    "For example, I've seen people write,",
-    "For example, I've seen people write,",
+    "For example, I've seen people write:",
+    "For example, I've seen people write:",
     `"I want to take a walk every day," or`,
     `"I want to read a book every week."`,
   ])
@@ -2821,7 +2844,7 @@ describe("fillSelectedTimestampLines", () => {
   expect(translations.some((line) => /\s"$/.test(line))).toBe(false)
   expect(translations.some((line) => /^""/.test(line))).toBe(false)
   expect(translations.join(" ")).toContain(
-    'a classmate says, "But another case shows the opposite."'
+    'a classmate says: "But another case shows the opposite."'
   )
   })
 

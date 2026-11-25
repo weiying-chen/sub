@@ -2,6 +2,7 @@ import type { Rule, PunctuationMetric, RuleCtx } from './types'
 
 import { stripSuppressionMarker } from '../shared/suppressionMarker'
 import { createDoubleQuoteSpanTracker } from '../shared/doubleQuoteSpan'
+import { hasCommaBeforeNewQuotedDialogue } from '../shared/dialoguePunctuation'
 import { TSV_RE } from '../shared/subtitles'
 import { endsSentenceBoundary, startsWithOpenQuote } from './punctuationShared'
 import {
@@ -635,8 +636,10 @@ function collectMetrics(
       !prevIsParentheticalExempt &&
       !nextIsParentheticalExempt &&
       nextQuoteStart &&
-      !nextIsQuoteContinuation &&
-      prevTrim.endsWith(',') &&
+      hasCommaBeforeNewQuotedDialogue(prev.text, next.text, {
+        nextIsQuoteContinuation,
+        previousQuoteOpen: prevQuoteOpenIndex !== null,
+      }) &&
       !prevTrim.endsWith(':') &&
       !endsSentenceBoundary(prevTrim) &&
       prevQuoteOpenIndex === null

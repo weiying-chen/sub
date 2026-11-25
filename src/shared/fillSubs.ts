@@ -8,6 +8,7 @@ import {
   hasTrailingDoubleQuote,
 } from './doubleQuoteSpan'
 import { EM_DASH } from './dashes'
+import { hasCommaBeforeNewQuotedDialogue } from './dialoguePunctuation'
 import { looksLikeSentenceFragment } from './sentenceFragments'
 import { canJoinAdjacentText, normalizeJoinText } from './joinableText'
 
@@ -2010,6 +2011,27 @@ function normalizePartialOverlapRepeats(
   }
 }
 
+function normalizeQuotedDialogueIntroducers(
+  translations: Map<number, string>,
+  orderedIndices: number[]
+): void {
+  for (let i = 0; i < orderedIndices.length - 1; i += 1) {
+    const leftIndex = orderedIndices[i]
+    const rightIndex = orderedIndices[i + 1]
+    const left = translations.get(leftIndex) ?? ''
+    const right = translations.get(rightIndex) ?? ''
+    if (!hasCommaBeforeNewQuotedDialogue(left, right)) continue
+
+    const normalized = left.replace(/,(\s*)$/, ':$1')
+    translations.set(leftIndex, normalized)
+    for (let j = i - 1; j >= 0; j -= 1) {
+      const repeatedIndex = orderedIndices[j]
+      if ((translations.get(repeatedIndex) ?? '') !== left) break
+      translations.set(repeatedIndex, normalized)
+    }
+  }
+}
+
 export function __testTakeLine(
   text: string,
   limit: number,
@@ -2641,6 +2663,7 @@ function runInlineFill(
     const orderedIndices = [...translations.keys()].sort((a, b) => a - b)
     mergeJoinableTranslations(translations, orderedIndices, limit)
     normalizePartialOverlapRepeats(translations, orderedIndices)
+    normalizeQuotedDialogueIntroducers(translations, orderedIndices)
   }
 
   if (!dryRun) {

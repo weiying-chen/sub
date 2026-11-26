@@ -129,6 +129,10 @@ function endsCapitalizationBoundary(s: string): boolean {
   return CAPITALIZATION_BOUNDARY_RE.test(s.trimEnd())
 }
 
+function endsCompletedSentence(s: string): boolean {
+  return /[.!?](?:["'\)\]\}]+)?\s*$/.test(s.trimEnd())
+}
+
 function endsTerminal(s: string): boolean {
   return TERMINAL_RE.test(s.trimEnd())
 }
@@ -591,7 +595,7 @@ function collectMetrics(
     if (
       !prevIsParentheticalExempt &&
       !nextIsParentheticalExempt &&
-      prevTrim.endsWith('.') &&
+      endsCompletedSentence(prevTrim) &&
       case1 === 'lower' &&
       !endsWithAcronym(prevTrim) &&
       !endsWithConfiguredAbbreviation(prevTrim, abbreviationEndMatchers)

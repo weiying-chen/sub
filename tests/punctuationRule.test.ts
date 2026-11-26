@@ -4,6 +4,29 @@ import { analyzeLines } from "../src/analysis/analyzeLines"
 import { punctuationRule } from "../src/analysis/punctuationRule"
 
 describe("punctuationRule", () => {
+  it.each([
+    "Why not remove it while it is still small?",
+    "Watch out!",
+    'He said, "It is finished."',
+  ])("flags lowercase text after completed sentence %s", (previous) => {
+    const text = [
+      "00:00:01:00\t00:00:02:00\tMarker",
+      previous,
+      "00:00:02:00\t00:00:03:00\tMarker",
+      "a new sentence starts here.",
+    ].join("\n")
+
+    const metrics = analyzeLines(text, [punctuationRule()])
+
+    expect(metrics).toMatchObject([
+      {
+        type: "PUNCTUATION",
+        ruleCode: "LOWERCASE_AFTER_PERIOD",
+        text: "a new sentence starts here.",
+      },
+    ])
+  })
+
   it("flags punctuation/capitalization issues between subtitle cues", () => {
     const text = [
       "00:00:01:00\t00:00:02:00\tMarker",

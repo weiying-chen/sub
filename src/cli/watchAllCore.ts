@@ -5,7 +5,7 @@ import { parseSharedCliFlags } from './sharedArgs'
 import { resolveWatchProfile, type WatchProfile } from './watchProfiles'
 
 export type WatchAllArgs = {
-  rootPath?: string
+  rootPath: string
   type: string | null
   includeWarnings: boolean
   ruleFilters: Metric['type'][]
@@ -45,7 +45,7 @@ export function parseWatchAllArgs(argv: string[]): WatchAllArgs {
   )
 
   return {
-    rootPath: positionals[0],
+    rootPath: positionals[0] ?? '.',
     type: hasExplicitType(argv) ? shared.type : null,
     includeWarnings: shared.includeWarnings,
     ruleFilters: shared.ruleFilters as Metric['type'][],

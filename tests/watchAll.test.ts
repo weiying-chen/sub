@@ -10,6 +10,12 @@ import {
 } from "../src/cli/watchAllCore"
 
 describe("watch-all CLI", () => {
+  it("uses the current directory when no root is provided", () => {
+    expect(parseWatchAllArgs([])).toMatchObject({
+      rootPath: ".",
+    })
+  })
+
   it("has a cwd-independent executable shebang", () => {
     const source = readFileSync(
       new URL("../src/cli/watchAll.ts", import.meta.url),

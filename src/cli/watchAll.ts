@@ -226,7 +226,7 @@ export async function watchAll(
 }
 
 const args = parseWatchAllArgs(process.argv.slice(2))
-if (!args.rootPath || (args.type && !resolveWatchProfile(args.type))) {
+if (args.type && !resolveWatchProfile(args.type)) {
   console.error(USAGE)
   process.exit(1)
 }

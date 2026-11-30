@@ -89,6 +89,12 @@ const COORDINATED_DIGIT_COUNT_LIST_RE = new RegExp(
   `\\b${DIGIT_COUNT_ITEM_RE_SOURCE}(?:\\s*,\\s*${DIGIT_COUNT_ITEM_RE_SOURCE})*\\s*,?\\s+(?:and|or)\\s+${DIGIT_COUNT_ITEM_RE_SOURCE}\\b`,
   'gi'
 )
+const MEASUREMENT_UNIT_RE_SOURCE =
+  'millimeters?|centimeters?|meters?|kilometers?|inches?|feet|foot|yards?|miles?|grams?|kilograms?|pounds?|tons?|liters?|litres?'
+const HYPHENATED_DIMENSION_RE = new RegExp(
+  `\\b\\d+(?:\\.\\d+)?(?:-by-\\d+(?:\\.\\d+)?)+-(?:${MEASUREMENT_UNIT_RE_SOURCE})\\b`,
+  'gi'
+)
 
 function isSpace(ch: string) {
   return ch === ' ' || ch === '\t'
@@ -188,7 +194,10 @@ function isHyphenatedMeasurementAdjective(
   length: number
 ) {
   const tail = text.slice(index + length)
-  return /^-(?:millimeters?|centimeters?|meters?|kilometers?|inches?|feet|foot|yards?|miles?|grams?|kilograms?|pounds?|tons?|liters?|litres?)-[A-Za-z]+\b/i.test(
+  return new RegExp(
+    `^-(?:${MEASUREMENT_UNIT_RE_SOURCE})-[A-Za-z]+\\b`,
+    'i'
+  ).test(
     tail
   )
 }
@@ -395,6 +404,18 @@ function getCoordinatedNumberListSpans(text: string): Array<{ start: number; end
   return spans
 }
 
+function getHyphenatedDimensionSpans(
+  text: string
+): Array<{ start: number; end: number }> {
+  const spans: Array<{ start: number; end: number }> = []
+  let match: RegExpExecArray | null = null
+  HYPHENATED_DIMENSION_RE.lastIndex = 0
+  while ((match = HYPHENATED_DIMENSION_RE.exec(text))) {
+    spans.push({ start: match.index, end: match.index + match[0].length })
+  }
+  return spans
+}
+
 function isWithinAnySpan(
   spans: Array<{ start: number; end: number }>,
   index: number,
@@ -534,6 +555,7 @@ function collectMetrics(
 ): NumberStyleMetric[] {
   const metrics: NumberStyleMetric[] = []
   const coordinatedListSpans = getCoordinatedNumberListSpans(text)
+  const hyphenatedDimensionSpans = getHyphenatedDimensionSpans(text)
   const sentenceInitialWordSequence =
     getSentenceInitialWordNumberSequenceSpan(text, previousText)
 
@@ -580,6 +602,15 @@ function collectMetrics(
       continue
     }
     if (isAgeAdjective(text, match.index, rawToken.length)) continue
+    if (
+      isWithinAnySpan(
+        hyphenatedDimensionSpans,
+        match.index,
+        rawToken.length
+      )
+    ) {
+      continue
+    }
     if (
       isHyphenatedMeasurementAdjective(
         text,

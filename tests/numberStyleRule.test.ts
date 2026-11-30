@@ -219,4 +219,16 @@ describe("numberStyleRule", () => {
 
     expect(findings).toHaveLength(0)
   })
+
+  it("allows digits in hyphenated compound dimensions", () => {
+    const text = [
+      "00:00:01:00\t00:00:02:00\tMarker",
+      "The scan showed a 7-by-5-centimeter mass.",
+    ].join("\n")
+
+    const metrics = analyzeLines(text, [numberStyleRule()])
+    const findings = metrics.filter((m) => m.type === "NUMBER_STYLE")
+
+    expect(findings).toHaveLength(0)
+  })
 })

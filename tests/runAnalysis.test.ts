@@ -659,6 +659,31 @@ describe("runAnalysis output", () => {
     )
   })
 
+  it("reads a whitespace-separated SUPER duration and speaker name", async () => {
+    const text = [
+      "(  9   Lyne Yap)",
+      "/*SUPER:",
+      "壽星｜廖愛麗//",
+      "感謝慈濟給予我這個機會//",
+      "*/",
+      "I'm grateful to Tzu Chi for giving me this opportunity.",
+    ].join("\n")
+
+    const output = (await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+      ruleFilters: ["MAX_CPS"],
+      maxCps: 1,
+    })) as Metric[]
+
+    expect(output).toContainEqual(
+      expect.objectContaining({
+        type: "MAX_CPS",
+        durationFrames: 270,
+      })
+    )
+  })
+
   it("returns missing-translation findings for untranslated news blocks", async () => {
     const text = [
       "1_0001",

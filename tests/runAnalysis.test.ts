@@ -972,6 +972,31 @@ describe("runAnalysis output", () => {
     ).toBe(false)
   })
 
+  it.each([
+    ["Lyne Yap", "Lyne Yap's daughter"],
+    ["Leanne Yap-Li", "Leanne Yap-Li's daughter"],
+  ])("allows proper names in sentence-case relationship titles", async (name, title) => {
+    const text = [
+      "PEOPLE:",
+      "受訪者 | 人物",
+      name,
+      title,
+    ].join("\n")
+
+    const output = (await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+    })) as Metric[]
+
+    expect(
+      output.some(
+        (metric) =>
+          metric.type === "PEOPLE" &&
+          metric.ruleCode === "TITLE_CAPITALIZATION_INCONSISTENT"
+      )
+    ).toBe(false)
+  })
+
   it("still flags inconsistent casing in PEOPLE titles", async () => {
     const text = [
       "PEOPLE:",

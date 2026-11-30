@@ -19,7 +19,6 @@ function getWordTokens(text: string): string[] {
   return text.match(/[A-Za-z][A-Za-z.'-]*/g) ?? []
 }
 
-const ALLOWED_TITLE_PROPER_NOUN_PHRASES = [['Tzu', 'Chi']]
 const TITLE_CASE_MINOR_WORDS = new Set([
   'a',
   'an',
@@ -56,18 +55,13 @@ function isSentenceCase(text: string): boolean {
   if (words.length === 0) return true
   if (!/^[A-Z]/.test(words[0]!)) return false
 
-  const allowsProperNounPhrase = ALLOWED_TITLE_PROPER_NOUN_PHRASES.find((phrase) => {
-    if (words.length < phrase.length) return false
-    return phrase.every((token, index) => words[index]?.toLowerCase() === token.toLowerCase())
-  })
-
-  if (allowsProperNounPhrase) {
-    return words
-      .slice(allowsProperNounPhrase.length)
-      .every((word) => !/^[A-Z][a-z]/.test(word))
+  let reachedLowercaseRole = false
+  for (const word of words.slice(1)) {
+    const startsUppercase = /^[A-Z]/.test(word)
+    if (startsUppercase && reachedLowercaseRole) return false
+    if (!startsUppercase) reachedLowercaseRole = true
   }
-
-  return words.slice(1).every((word) => !/^[A-Z][a-z]/.test(word))
+  return true
 }
 
 function isTitleCase(text: string): boolean {

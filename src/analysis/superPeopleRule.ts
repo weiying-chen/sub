@@ -44,6 +44,7 @@ function looksLikeName(text: string): boolean {
   return words.every(
     (word) =>
       /^[A-Z][a-z.'-]*$/.test(word) ||
+      /^[A-Z][a-z.'’]*(?:-[A-Z][a-z.'’]*)+$/.test(word) ||
       /^[A-Z]{2,}$/.test(word) ||
       /^(?:Dr|Mr|Mrs|Ms)\.?$/.test(word)
   )

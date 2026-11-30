@@ -1022,6 +1022,28 @@ describe("runAnalysis output", () => {
     ).toBe(false)
   })
 
+  it("recognizes capitalized hyphenated surnames in PEOPLE names", async () => {
+    const text = [
+      "PEOPLE:",
+      "GMA卡普索基金會執行副總裁 | 瑞姬",
+      "Rikki Escudero-Catibog",
+      "Executive Vice President",
+      "GMA Kapuso Foundation",
+    ].join("\n")
+
+    const output = (await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+    })) as Metric[]
+
+    expect(
+      output.some(
+        (metric) =>
+          metric.type === "PEOPLE" && metric.ruleCode === "NAME_TITLE_ORDER"
+      )
+    ).toBe(false)
+  })
+
   it("still flags inconsistent casing in PEOPLE titles", async () => {
     const text = [
       "PEOPLE:",

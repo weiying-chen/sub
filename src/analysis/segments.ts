@@ -655,10 +655,14 @@ export function parseNews(text: string): Segment[] {
     const stationWhitespaceNamedSeconds = trimmed.match(
       /^[（(]\s*(\d{1,3})\s+[^）)]+[）)]$/
     )
+    const stationUnitNamedSeconds = trimmed.match(
+      /^[（(]\s*(\d{1,3})\s*(?:秒|s)\s+[^）)]+[）)]$/i
+    )
     const parenthesizedSeconds = trimmed.match(/^[（(]\s*(\d{1,3})\s*[）)]$/)
     const stationSeconds =
       stationNamedSeconds ??
       stationTrailingNameSeconds ??
+      stationUnitNamedSeconds ??
       stationWhitespaceNamedSeconds ??
       parenthesizedSeconds
     const plainSeconds = trimmed.match(/^(\d{1,3})$/)

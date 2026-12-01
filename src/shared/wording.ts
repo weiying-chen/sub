@@ -39,5 +39,5 @@ export const RULE_MODAL_EXPLANATIONS: Partial<Record<Finding["type"], string>> =
   MERGE_CANDIDATE:
     "Warns when neighboring lines are very similar and may be the same translation with minor typos.",
   JOINABLE_BREAK:
-    "Warns when neighboring translation lines can be joined and still stay within the max character limit.",
+    "Warns when neighboring translation lines can be joined and still stay within the max character limit. You can ignore pairs of complete sentences using the switch below.",
 }

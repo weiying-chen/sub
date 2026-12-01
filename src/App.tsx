@@ -1263,10 +1263,17 @@ export default function App({
                     ) : null}
                     {rule.type === "JOINABLE_BREAK" ? (
                       <div className="rules-modal-threshold">
-                        <label className="rules-modal-checkbox">
+                        <label
+                          className={`rules-modal-switch${
+                            enabledRuleTypes.has("JOINABLE_BREAK")
+                              ? ""
+                              : " is-disabled"
+                          }`}
+                        >
                           <input
                             type="checkbox"
-                            aria-label="Fragments only"
+                            role="switch"
+                            aria-label="Ignore complete sentences"
                             checked={!joinCompleteSentences}
                             disabled={!enabledRuleTypes.has("JOINABLE_BREAK")}
                             onChange={(event) => {
@@ -1274,11 +1281,11 @@ export default function App({
                               setJoinCompleteSentences(!event.target.checked)
                             }}
                           />
-                          <span className="rules-modal-checkbox-label">
-                            Fragments only
-                          </span>
-                          <span className="rules-modal-checkbox-help">
-                            Ignore pairs where both lines are complete sentences.
+                          <span
+                            className="rules-modal-switch-track"
+                            aria-hidden="true"
+                          >
+                            <span className="rules-modal-switch-thumb" />
                           </span>
                         </label>
                       </div>

@@ -469,7 +469,12 @@ describe("Sidebar", () => {
   })
 
   it("keeps sidebar header spacing on the cleaner 8px step", () => {
-    expect(indexCss).toMatch(/\.sidebar-header\s*\{[\s\S]*margin-bottom:\s*8px;/)
+    expect(indexCss).toMatch(
+      /\.sidebar-header\s*\{[^}]*justify-content:\s*space-between;[^}]*margin-bottom:\s*8px;/
+    )
+    expect(indexCss).toMatch(
+      /\.rules-modal-switch\s*\{[^}]*justify-content:\s*flex-start;/
+    )
   })
 
   it("shows a floating theme toggle with sun/moon icons", () => {
@@ -1299,7 +1304,20 @@ describe("Sidebar", () => {
 
     expect(countJoinableBreaks()).toBeGreaterThan(0)
     fireEvent.click(ui.getByRole("button", { name: "Open rules modal" }))
-    fireEvent.click(ui.getByLabelText("Fragments only"))
+    expect(
+      ui.getByText(/You can ignore pairs of complete sentences using the switch below\./i)
+    ).toBeInTheDocument()
+    const fragmentsSwitch = ui.getByRole("switch", {
+      name: "Ignore complete sentences",
+    })
+    const switchRow = fragmentsSwitch.closest(".rules-modal-switch")
+    const switchTrack = switchRow?.querySelector(".rules-modal-switch-track")
+    expect(switchRow).not.toBeNull()
+    expect(switchTrack).not.toBeNull()
+    expect(ui.queryByText("Ignore complete sentences")).not.toBeInTheDocument()
+    expect(fragmentsSwitch).not.toBeChecked()
+    fireEvent.click(fragmentsSwitch)
+    expect(fragmentsSwitch).toBeChecked()
 
     await waitFor(() => expect(countJoinableBreaks()).toBe(0))
     expect(window.localStorage.getItem("subs.joinCompleteSentences")).toBe("false")

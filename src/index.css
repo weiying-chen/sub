@@ -555,6 +555,68 @@ body {
   padding-left: 0;
 }
 
+.rules-modal-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 24px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.rules-modal-switch.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rules-modal-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rules-modal-switch-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.rules-modal-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition:
+    transform 140ms ease,
+    background 140ms ease;
+}
+
+.rules-modal-switch input:checked + .rules-modal-switch-track {
+  border-color: var(--warning);
+  background: var(--warning);
+}
+
+.rules-modal-switch input:checked + .rules-modal-switch-track .rules-modal-switch-thumb {
+  transform: translateX(14px);
+  background: var(--bg);
+}
+
+.rules-modal-switch input:focus-visible + .rules-modal-switch-track {
+  outline: 2px solid var(--warning);
+  outline-offset: 2px;
+}
+
 .rules-modal-threshold-input {
   display: block;
   width: 100%;

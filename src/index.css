@@ -246,7 +246,7 @@ body {
 .mode-switcher-button {
   border: none;
   background: transparent;
-  color: var(--muted);
+  color: var(--text);
   font: inherit;
   font-size: 12px;
   line-height: 1;
@@ -255,13 +255,11 @@ body {
 }
 
 .mode-switcher-button:hover {
-  color: var(--text);
   background: var(--panel-hover);
 }
 
 .mode-switcher-button.is-active {
-  color: var(--text);
-  background: var(--bg);
+  background: var(--cm-selection);
 }
 
 .topbar-fill-subs-button {

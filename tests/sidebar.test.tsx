@@ -255,6 +255,13 @@ describe("Sidebar", () => {
     ).toBe(true)
   })
 
+  it("distinguishes mode tab states by background without changing text color", () => {
+    expect(indexCss).toMatch(/\.mode-switcher-button\s*\{[^}]*color:\s*var\(--text\);/)
+    expect(indexCss).toMatch(/\.mode-switcher-button:hover\s*\{\s*background:\s*var\(--panel-hover\);\s*\}/)
+    expect(indexCss).not.toMatch(/\.mode-switcher-button\.is-active\s*\{[^}]*\bcolor:/)
+    expect(indexCss).toMatch(/\.mode-switcher-button\.is-active\s*\{[^}]*background:\s*var\(--cm-selection\);/)
+  })
+
   it("shows a restrained app title before the mode tabs", () => {
     const { container } = render(<App />)
 
@@ -263,9 +270,9 @@ describe("Sidebar", () => {
 
     expect(title).toBeInTheDocument()
     expect(topbar?.textContent).toContain("Subtitle Checker")
-    expect(topbar?.textContent).toContain("Timestamps")
-    expect(topbar?.textContent).toContain("No timestamps")
-    expect(topbar?.textContent).toContain("News")
+    const modes = screen.getByRole("group", { name: "Analysis mode" })
+    expect(within(modes).getAllByRole("button").map((button) => button.textContent))
+      .toEqual(["Subtitles", "News", "Plain text"])
     expect(indexCss).toMatch(/\.app-title\s*\{[\s\S]*font-size:\s*15px;/)
     expect(indexCss).toMatch(/\.app-title\s*\{[\s\S]*font-weight:\s*600;/)
     expect(indexCss).toMatch(/\.app-topbar\s*\{[\s\S]*gap:\s*8px;/)
@@ -1015,8 +1022,8 @@ describe("Sidebar", () => {
       },
     })
 
-    const subsButton = ui.getByRole("button", { name: "Timestamps" })
-    const textButton = ui.getByRole("button", { name: "No timestamps" })
+    const subsButton = ui.getByRole("button", { name: "Subtitles" })
+    const textButton = ui.getByRole("button", { name: "Plain text" })
     expect(subsButton).toHaveAttribute("aria-pressed", "true")
     expect(textButton).toHaveAttribute("aria-pressed", "false")
     expect(countFindingRowsWithText("Reading speed is too high")).toBeGreaterThan(0)

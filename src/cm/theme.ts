@@ -28,7 +28,7 @@ export const cmTheme = EditorView.theme(
     },
 
     ".cm-gutters": {
-      backgroundColor: "var(--cm-gutter-bg)",
+      backgroundColor: "var(--inset-bg)",
       color: "var(--cm-gutter-text)",
       border: "none",
       fontFamily: "var(--font-mono)",

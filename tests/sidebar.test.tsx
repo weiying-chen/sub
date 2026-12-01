@@ -330,6 +330,10 @@ describe("Sidebar", () => {
     expect(indexCss).toMatch(/\.rules-modal\s*\{[\s\S]*padding:\s*20px;/)
   })
 
+  it("shares the gutter background with modal inputs", () => {
+    expect(indexCss).toMatch(/\.rules-modal-threshold-input\s*\{[^}]*background:\s*var\(--inset-bg\);/)
+  })
+
   it("aligns cps inputs with no left inset and checkbox-sized text", () => {
     expect(indexCss).toMatch(/\.rules-modal-threshold\s*\{[\s\S]*padding-left:\s*0;/)
     expect(indexCss).toMatch(/\.rules-modal-threshold-input\s*\{[\s\S]*font-size:\s*13px;/)

@@ -12,13 +12,13 @@
   --panel: #f1f5f9;     /* subtle depth, not gray */
   --panel-hover: #e2e8f0;
   --border: #e2e8f0;
+  --inset-bg: #eef2f7;
 
   /* Text */
   --text: #0f172a;      /* slightly cooler, sharper */
   --muted: #64748b;
 
   /* CodeMirror */
-  --cm-gutter-bg: #eef2f7;   /* visible but quiet */
   --cm-gutter-text: #64748b;
   --cm-selection: #dbe3ec;
   --cm-top-inset: 12px;
@@ -38,11 +38,11 @@
   --bg: #111827;
   --panel: #0b1220;
   --panel-hover: #1f2937;
+  --inset-bg: #070f1d;
   --text: #e5e7eb;
   --muted: #9ca3af;
   --border: #374151;
 
-  --cm-gutter-bg: #070f1d;   /* slightly darker than panel */
   --cm-gutter-text: #9ca3af;
   --cm-selection: #334155;
   --finding-active-bg: #202a38;
@@ -621,7 +621,7 @@ body {
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--panel);
+  background: var(--inset-bg);
   color: var(--text);
   font: inherit;
   font-size: 13px;

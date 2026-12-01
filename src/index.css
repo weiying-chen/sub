@@ -225,6 +225,9 @@ body {
 }
 
 .app-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font-size: 15px;
   line-height: 1.1;
@@ -232,6 +235,12 @@ body {
   color: var(--text);
   letter-spacing: 0.01em;
   white-space: nowrap;
+}
+
+.app-title .la-closed-captioning {
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
 }
 
 .mode-switcher {

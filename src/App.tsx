@@ -999,7 +999,10 @@ export default function App({
     >
       <div className="app-topbar">
         <div className="app-topbar-main">
-          <h1 className="app-title">Subtitle Checker</h1>
+          <h1 className="app-title">
+            <i className="las la-closed-captioning" aria-hidden="true" />
+            <span>Subtitle Checker</span>
+          </h1>
           <div className="mode-switcher" role="group" aria-label="Analysis mode">
             {ANALYSIS_TYPE_OPTIONS.map((option) => (
               <button

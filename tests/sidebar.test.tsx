@@ -269,6 +269,10 @@ describe("Sidebar", () => {
     const topbar = container.querySelector(".app-topbar")
 
     expect(title).toBeInTheDocument()
+    expect(title.firstElementChild).toHaveClass("la-closed-captioning")
+    expect(title.firstElementChild).toHaveAttribute("aria-hidden", "true")
+    expect(indexCss).toMatch(/\.app-title\s*\{[^}]*align-items:\s*center;/)
+    expect(indexCss).toMatch(/\.app-title \.la-closed-captioning\s*\{[^}]*font-size:\s*22px;/)
     expect(topbar?.textContent).toContain("Subtitle Checker")
     const modes = screen.getByRole("group", { name: "Analysis mode" })
     expect(within(modes).getAllByRole("button").map((button) => button.textContent))

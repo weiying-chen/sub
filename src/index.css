@@ -333,6 +333,7 @@ body {
   padding: 12px;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
 }
 
 .sidebar-title {

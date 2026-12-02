@@ -290,6 +290,10 @@ describe("Sidebar", () => {
     expect(cmSpies.lastExtensions).toContain(EditorView.lineWrapping)
   })
 
+  it("prevents Findings scrolling from chaining to the editor", () => {
+    expect(indexCss).toMatch(/\.findings-sidebar\s*\{[^}]*overscroll-behavior-y:\s*contain;/)
+  })
+
   it("does not reserve a scrollbar gutter on the shared editor scroll container", () => {
     expect(indexCss).toMatch(/\.app-editor-scroll\s*\{[\s\S]*padding:\s*0;/)
     expect(indexCss).not.toMatch(/\.app-editor-scroll\s*\{[\s\S]*scrollbar-gutter:/)

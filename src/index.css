@@ -241,6 +241,7 @@ body {
   color: var(--muted);
   font-size: 22px;
   line-height: 1;
+  transform: translateY(1px);
 }
 
 .mode-switcher {

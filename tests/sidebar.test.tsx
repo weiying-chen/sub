@@ -270,6 +270,7 @@ describe("Sidebar", () => {
 
     expect(title).toBeInTheDocument()
     expect(title.firstElementChild).toHaveClass("la-closed-captioning")
+    expect(indexCss).toMatch(/\.app-title \.la-closed-captioning\s*\{[^}]*transform:\s*translateY\(1px\);/)
     expect(title.firstElementChild).toHaveAttribute("aria-hidden", "true")
     expect(indexCss).toMatch(/\.app-title\s*\{[^}]*align-items:\s*center;/)
     expect(indexCss).toMatch(/\.app-title \.la-closed-captioning\s*\{[^}]*font-size:\s*22px;/)

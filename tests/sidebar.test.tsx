@@ -290,6 +290,11 @@ describe("Sidebar", () => {
     expect(cmSpies.lastExtensions).toContain(EditorView.lineWrapping)
   })
 
+  it("gives both scroll areas thin scrollbars that reveal their thumbs on hover", () => {
+    expect(indexCss).toMatch(/:is\(\.app-editor-scroll, \.findings-sidebar\)\s*\{[^}]*scrollbar-width:\s*thin;[^}]*scrollbar-color:\s*transparent transparent;/)
+    expect(indexCss).toMatch(/\.app-editor-scroll:hover:not\(:has\(\.findings-sidebar:hover\)\),\s*\.findings-sidebar:hover\s*\{[^}]*scrollbar-color:\s*var\(--scrollbar-thumb\) transparent;/)
+  })
+
   it("prevents Findings scrolling from chaining to the editor", () => {
     expect(indexCss).toMatch(/\.findings-sidebar\s*\{[^}]*overscroll-behavior-y:\s*contain;/)
   })

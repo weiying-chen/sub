@@ -104,3 +104,10 @@ export default defineConfig([
   },
 ])
 ```
+## Browser regression tests
+
+`npm test` runs the regular Vitest suite without launching a browser.
+To run the separate headless Chromium tests, install the browser once with
+`npx playwright install chromium --only-shell`, then run `npm run test:e2e`.
+On Linux, if Chromium reports missing system libraries, use
+`npx playwright install --with-deps chromium --only-shell` for setup.

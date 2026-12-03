@@ -1,5 +1,34 @@
 import { expect, test } from '@playwright/test'
 
+test('clicking a finding centers its line in the editor', async ({ page }) => {
+  const target = 'This translation is deliberately longer than the maximum character limit.'
+  const lines = Array.from({ length: 180 }, () => 'Short translation.')
+  lines[90] = target
+
+  await page.addInitScript((text) => {
+    localStorage.setItem('subs.editorText', text)
+  }, lines.join('\n'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Plain text', exact: true }).click()
+
+  const editor = page.locator('.app-editor-scroll')
+  const line = editor.locator('.cm-line').filter({ hasText: target })
+  const finding = page.locator('.findings-sidebar').getByRole('button', {
+    name: /Translation line has too many characters/,
+  }).filter({ hasText: target })
+
+  await expect(finding).toBeVisible()
+  await expect(line).not.toBeInViewport()
+  await finding.click()
+
+  await expect.poll(async () => {
+    const [pane, row] = await Promise.all([editor.boundingBox(), line.boundingBox()])
+    if (!pane || !row) return Infinity
+    return Math.abs(row.y + row.height / 2 - (pane.y + pane.height / 2))
+  }, { message: 'The clicked finding line should land within 16 px of the editor center' })
+    .toBeLessThanOrEqual(16)
+})
+
 test('wheel scrolling at the Findings divider stays in the hovered pane', async ({ page }) => {
   // Long, untimed lines produce enough findings to overflow both scroll areas.
   const text = Array.from({ length: 80 }, (_, i) => (

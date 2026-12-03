@@ -753,6 +753,20 @@ describe("Sidebar", () => {
     ).toBeInTheDocument()
   })
 
+  it("migrates legacy filters per mode without overwriting newer choices", () => {
+    localStorage.setItem("subs.ruleFilters", '["NUMBER_STYLE"]')
+    localStorage.setItem("subs.ruleFilters.news", '["DASH_STYLE"]')
+    localStorage.setItem("subs.ruleFilters.text", '["NUMBER_STYLE"]')
+    localStorage.setItem("subtitleChecker.ruleFilters.text", '[]')
+    render(<App />)
+
+    expect(localStorage.getItem("subtitleChecker.ruleFilters.subs")).toBe('["NUMBER_STYLE"]')
+    fireEvent.click(screen.getByRole("button", { name: "News" }))
+    expect(localStorage.getItem("subtitleChecker.ruleFilters.news")).toBe('["DASH_STYLE"]')
+    fireEvent.click(screen.getByRole("button", { name: "Plain text" }))
+    expect(localStorage.getItem("subtitleChecker.ruleFilters.text")).toBe('[]')
+  })
+
   it("persists non-default rule toggles across reload", () => {
     const first = render(<App />)
     const firstUi = within(first.container)
@@ -763,7 +777,8 @@ describe("Sidebar", () => {
     fireEvent.click(dashToggle)
     expect(dashToggle).not.toBeChecked()
 
-    const saved = window.localStorage.getItem("subs.ruleFilters")
+    const saved = window.localStorage.getItem("subtitleChecker.ruleFilters.subs")
+    expect(saved).not.toBeNull()
     expect(saved).not.toContain("DASH_STYLE")
 
     first.unmount()
@@ -946,10 +961,10 @@ describe("Sidebar", () => {
     expect(newsDashToggle).toBeChecked()
 
     await waitFor(() => {
-      expect(window.localStorage.getItem("subs.ruleFilters")).not.toContain(
+      expect(window.localStorage.getItem("subtitleChecker.ruleFilters.subs")).not.toContain(
         "DASH_STYLE"
       )
-      expect(window.localStorage.getItem("subs.ruleFilters.news")).toContain(
+      expect(window.localStorage.getItem("subtitleChecker.ruleFilters.news")).toContain(
         "DASH_STYLE"
       )
     })

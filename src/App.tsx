@@ -33,7 +33,8 @@ import properNounsText from "../punctuation-proper-nouns.txt?raw"
 import termVariantsText from "../term-variants.txt?raw"
 
 const RULES_MODAL_ANIMATION_MS = 170
-const RULE_FILTERS_STORAGE_KEY = "subs.ruleFilters"
+const RULE_FILTERS_STORAGE_KEY = "subtitleChecker.ruleFilters"
+const LEGACY_RULE_FILTERS_STORAGE_KEY = "subs.ruleFilters"
 const MODE_STORAGE_KEY = "subs.analysisType"
 const EDITOR_TEXT_STORAGE_KEY = "subs.editorText"
 const MAX_CPS_STORAGE_KEY = "subs.maxCps"
@@ -193,7 +194,6 @@ function loadStoredAnalysisType(): AppAnalysisType {
 }
 
 function getRuleFiltersStorageKey(type: AppAnalysisType): string {
-  if (type === "subs") return RULE_FILTERS_STORAGE_KEY
   return `${RULE_FILTERS_STORAGE_KEY}.${type}`
 }
 
@@ -207,7 +207,11 @@ function loadEnabledRuleTypes(type: AppAnalysisType): Set<Finding["type"]> {
   if (typeof window === "undefined") return fallback
 
   try {
+    const legacyKey = type === "subs"
+      ? LEGACY_RULE_FILTERS_STORAGE_KEY
+      : `${LEGACY_RULE_FILTERS_STORAGE_KEY}.${type}`
     const raw = window.localStorage.getItem(getRuleFiltersStorageKey(type))
+      ?? window.localStorage.getItem(legacyKey)
     if (!raw) return fallback
 
     const parsed = JSON.parse(raw)

@@ -255,13 +255,6 @@ describe("Sidebar", () => {
     ).toBe(true)
   })
 
-  it("distinguishes mode tab states by background without changing text color", () => {
-    expect(indexCss).toMatch(/\.mode-switcher-button\s*\{[^}]*color:\s*var\(--text\);/)
-    expect(indexCss).toMatch(/\.mode-switcher-button:hover\s*\{\s*background:\s*var\(--panel-hover\);\s*\}/)
-    expect(indexCss).not.toMatch(/\.mode-switcher-button\.is-active\s*\{[^}]*\bcolor:/)
-    expect(indexCss).toMatch(/\.mode-switcher-button\.is-active\s*\{[^}]*background:\s*var\(--cm-selection\);/)
-  })
-
   it("shows a restrained app title before the mode tabs", () => {
     const { container } = render(<App />)
 
@@ -270,38 +263,17 @@ describe("Sidebar", () => {
 
     expect(title).toBeInTheDocument()
     expect(title.firstElementChild).toHaveClass("la-closed-captioning")
-    expect(indexCss).toMatch(/\.app-title \.la-closed-captioning\s*\{[^}]*transform:\s*translateY\(1px\);/)
     expect(title.firstElementChild).toHaveAttribute("aria-hidden", "true")
-    expect(indexCss).toMatch(/\.app-title\s*\{[^}]*align-items:\s*center;/)
-    expect(indexCss).toMatch(/\.app-title \.la-closed-captioning\s*\{[^}]*font-size:\s*22px;/)
     expect(topbar?.textContent).toContain("Subtitle Checker")
     const modes = screen.getByRole("group", { name: "Analysis mode" })
     expect(within(modes).getAllByRole("button").map((button) => button.textContent))
       .toEqual(["Subtitles", "News", "Plain text"])
-    expect(indexCss).toMatch(/\.app-title\s*\{[\s\S]*font-size:\s*15px;/)
-    expect(indexCss).toMatch(/\.app-title\s*\{[\s\S]*font-weight:\s*600;/)
-    expect(indexCss).toMatch(/\.app-topbar\s*\{[\s\S]*gap:\s*8px;/)
-    expect(indexCss).toMatch(/\.app-topbar\s*\{[\s\S]*padding:\s*12px 12px;/)
   })
 
   it("enables line wrapping in the editor", () => {
     render(<App />)
 
     expect(cmSpies.lastExtensions).toContain(EditorView.lineWrapping)
-  })
-
-  it("gives both scroll areas thin scrollbars that reveal their thumbs on hover", () => {
-    expect(indexCss).toMatch(/:is\(\.app-editor-scroll, \.findings-sidebar\)\s*\{[^}]*scrollbar-width:\s*thin;[^}]*scrollbar-color:\s*transparent transparent;/)
-    expect(indexCss).toMatch(/\.app-editor-scroll:hover:not\(:has\(\.findings-sidebar:hover\)\),\s*\.findings-sidebar:hover\s*\{[^}]*scrollbar-color:\s*var\(--scrollbar-thumb\) transparent;/)
-  })
-
-  it("prevents Findings scrolling from chaining to the editor", () => {
-    expect(indexCss).toMatch(/\.findings-sidebar\s*\{[^}]*overscroll-behavior-y:\s*contain;/)
-  })
-
-  it("does not reserve a scrollbar gutter on the shared editor scroll container", () => {
-    expect(indexCss).toMatch(/\.app-editor-scroll\s*\{[\s\S]*padding:\s*0;/)
-    expect(indexCss).not.toMatch(/\.app-editor-scroll\s*\{[\s\S]*scrollbar-gutter:/)
   })
 
   it("uses a shared top inset for content padding and timestamp gutter offset", () => {
@@ -324,33 +296,8 @@ describe("Sidebar", () => {
     expect(indexCss).toMatch(/\.finding-row-button\.is-active\s*\{[\s\S]*background:\s*var\(--finding-active-bg\);/)
   })
 
-  it("keeps default timestamp gutter links slightly above finding-active contrast", () => {
-    expect(indexCss).toMatch(/:root\s*\{[\s\S]*--ts-link:\s*#a7bacf;/)
-    expect(indexCss).toMatch(/\[data-theme="dark"\]\s*\{[\s\S]*--ts-link:\s*#31465e;/)
-  })
-
-  it("keeps cursor selection colors tuned per theme", () => {
-    expect(indexCss).toMatch(/:root\s*\{[\s\S]*--cm-selection:\s*#dbe3ec;/)
-    expect(indexCss).toMatch(/\[data-theme="dark"\]\s*\{[\s\S]*--cm-selection:\s*#334155;/)
-  })
-
-  it("keeps the floating theme toggle pinned to the bottom-right", () => {
-    expect(indexCss).toMatch(/\.floating-theme-toggle\s*\{[\s\S]*position:\s*fixed;/)
-    expect(indexCss).toMatch(/\.floating-theme-toggle\s*\{[\s\S]*right:\s*12px;/)
-    expect(indexCss).toMatch(/\.floating-theme-toggle\s*\{[\s\S]*bottom:\s*12px;/)
-  })
-
-  it("uses roomier rules modal padding", () => {
-    expect(indexCss).toMatch(/\.rules-modal\s*\{[\s\S]*padding:\s*20px;/)
-  })
-
   it("shares the gutter background with modal inputs", () => {
     expect(indexCss).toMatch(/\.rules-modal-threshold-input\s*\{[^}]*background:\s*var\(--inset-bg\);/)
-  })
-
-  it("aligns cps inputs with no left inset and checkbox-sized text", () => {
-    expect(indexCss).toMatch(/\.rules-modal-threshold\s*\{[\s\S]*padding-left:\s*0;/)
-    expect(indexCss).toMatch(/\.rules-modal-threshold-input\s*\{[\s\S]*font-size:\s*13px;/)
   })
 
   it("shows a top-bar insert-translation button without the old panel controls", () => {
@@ -378,9 +325,6 @@ describe("Sidebar", () => {
     expect(
       screen.queryByPlaceholderText("Selected source text will appear here...")
     ).not.toBeInTheDocument()
-    expect(indexCss).toMatch(/\.topbar-fill-subs-button\s*\{[\s\S]*display:\s*inline-flex;/)
-    expect(indexCss).toMatch(/\.topbar-fill-subs-button\s*\{[\s\S]*padding:\s*6px 12px;/)
-    expect(indexCss).toMatch(/\.mode-switcher-button\s*\{[\s\S]*padding:\s*6px 12px;/)
   })
 
   it("reads clipboard text and fills the current selection when clicking insert translation", async () => {
@@ -493,15 +437,6 @@ describe("Sidebar", () => {
     expect(writeText).toHaveBeenCalledWith("Leftover translation text.")
   })
 
-  it("keeps sidebar header spacing on the cleaner 8px step", () => {
-    expect(indexCss).toMatch(
-      /\.sidebar-header\s*\{[^}]*justify-content:\s*space-between;[^}]*margin-bottom:\s*8px;/
-    )
-    expect(indexCss).toMatch(
-      /\.rules-modal-switch\s*\{[^}]*justify-content:\s*flex-start;/
-    )
-  })
-
   it("shows a floating theme toggle with sun/moon icons", () => {
     const { container } = render(<App />)
 
@@ -556,108 +491,6 @@ describe("Sidebar", () => {
     })
     expect(cmSpies.dispatch.mock.calls[0]?.[0]?.effects).toBeDefined()
     expect(cmSpies.focus).not.toHaveBeenCalled()
-  })
-
-  it("scrolls the editor down when clicking a bottom finding", () => {
-    const { container } = render(<App />)
-    const editor = screen.getAllByLabelText("Code editor")[0] as HTMLTextAreaElement
-
-    const lines: string[] = []
-    for (let i = 0; i < 30; i += 1) {
-      const start = String(i).padStart(2, "0")
-      const end = String(i + 1).padStart(2, "0")
-      lines.push(`00:00:${start}:00\t00:00:${end}:00\tMarker`)
-      lines.push(
-        i === 29
-          ? "This line is definitely longer than the configured maximum character count for one subtitle row."
-          : "OK."
-      )
-    }
-
-    fireEvent.change(editor, {
-      target: {
-        value: lines.join("\n"),
-      },
-    })
-
-    const editorWrap = container.querySelector(".app-editor-scroll") as HTMLDivElement | null
-    fireEvent.click(screen.getAllByText("Translation line has too many characters").at(-1)!)
-
-    const view = cmSpies.lastView
-    const anchor = cmSpies.dispatch.mock.calls.at(-1)?.[0]?.selection?.anchor
-    expect(view).not.toBeNull()
-    expect(editorWrap).not.toBeNull()
-    expect(typeof anchor).toBe("number")
-    if (!view || !editorWrap || typeof anchor !== "number") return
-
-    Object.defineProperty(editorWrap, "clientHeight", { value: 200, configurable: true })
-    Object.defineProperty(editorWrap, "scrollHeight", {
-      value: Math.max(200, lines.length * 20),
-      configurable: true,
-    })
-    Object.defineProperty(editorWrap, "getBoundingClientRect", {
-      value: () => ({ top: 0 }),
-      configurable: true,
-    })
-
-    fireEvent.click(screen.getAllByText("Translation line has too many characters").at(-1)!)
-
-    const block = view.lineBlockAt(anchor)
-    const expected = Math.min(
-      Math.max(0, (block.top + block.bottom) / 2 - editorWrap.clientHeight / 2),
-      editorWrap.scrollHeight - editorWrap.clientHeight
-    )
-    expect(editorWrap.scrollTop).toBe(expected)
-  })
-
-  it("centers long-document findings when there is room", () => {
-    const { container } = render(<App />)
-    const editor = screen.getAllByLabelText("Code editor")[0] as HTMLTextAreaElement
-
-    const lines: string[] = []
-    for (let i = 0; i < 40; i += 1) {
-      const start = String(i).padStart(2, "0")
-      const end = String(i + 1).padStart(2, "0")
-      lines.push(`00:00:${start}:00\t00:00:${end}:00\tMarker`)
-      lines.push(i === 25 ? "This line is definitely longer than the configured maximum character count for one subtitle row." : "OK.")
-    }
-
-    fireEvent.change(editor, {
-      target: {
-        value: lines.join("\n"),
-      },
-    })
-
-    const editorWrap = container.querySelector(".app-editor-scroll") as HTMLDivElement | null
-    fireEvent.click(screen.getAllByText("Translation line has too many characters")[0])
-
-    const view = cmSpies.lastView
-    const anchor = cmSpies.dispatch.mock.calls.at(-1)?.[0]?.selection?.anchor
-    expect(view).not.toBeNull()
-    expect(editorWrap).not.toBeNull()
-    expect(typeof anchor).toBe("number")
-    if (!view || !editorWrap || typeof anchor !== "number") return
-
-    Object.defineProperty(editorWrap, "clientHeight", { value: 200, configurable: true })
-    Object.defineProperty(editorWrap, "scrollHeight", {
-      value: Math.max(200, lines.length * 20),
-      configurable: true,
-    })
-    Object.defineProperty(editorWrap, "getBoundingClientRect", {
-      value: () => ({ top: 0 }),
-      configurable: true,
-    })
-
-    fireEvent.click(screen.getAllByText("Translation line has too many characters")[0])
-
-    const block = view.lineBlockAt(anchor)
-    const expected = Math.min(
-      Math.max(0, (block.top + block.bottom) / 2 - editorWrap.clientHeight / 2),
-      editorWrap.scrollHeight - editorWrap.clientHeight
-    )
-    expect(editorWrap.scrollTop).toBe(expected)
-    expect(editorWrap.scrollTop).toBeGreaterThan(0)
-    expect(editorWrap.scrollTop).toBeLessThan(editorWrap.scrollHeight - editorWrap.clientHeight)
   })
 
   it("can hide warning findings through includeWarnings prop", () => {

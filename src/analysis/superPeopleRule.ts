@@ -52,7 +52,12 @@ function looksLikeName(text: string): boolean {
 
 function isSentenceCase(text: string): boolean {
   const normalizedText = text.trim().replace(/\s+/g, ' ')
-  const words = getWordTokens(normalizedText)
+  // A named village can retain its capitalization in a sentence-case role.
+  const roleText = normalizedText.replace(
+    /\bfrom (?:\p{Lu}[\p{L}'’-]* )+Village$/u,
+    'from'
+  )
+  const words = getWordTokens(roleText)
   if (words.length === 0) return true
   if (!/^[A-Z]/.test(words[0]!)) return false
 

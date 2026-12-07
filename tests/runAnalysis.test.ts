@@ -1009,7 +1009,9 @@ describe("runAnalysis output", () => {
   it.each([
     ["Lyne Yap", "Lyne Yap's daughter"],
     ["Leanne Yap-Li", "Leanne Yap-Li's daughter"],
-  ])("allows proper names in sentence-case relationship titles", async (name, title) => {
+    ["Alex Wang", "Sewing student from Sunbarsi Village"],
+    ["Jamie Chen", "Sewing student from Mahilwa Village"],
+  ])("allows proper names in sentence-case PEOPLE titles", async (name, title) => {
     const text = [
       "PEOPLE:",
       "受訪者 | 人物",

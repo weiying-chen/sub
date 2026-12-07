@@ -813,6 +813,15 @@ describe("runAnalysis output", () => {
     ).toBe(false)
   })
 
+  it("honors a skip marker after a closing marker without a SUPER opener", async () => {
+    const output = await runAnalysis("拉一把 苦難化為成長養分\n*/\n~", {
+      type: "news",
+      mode: "findings",
+      ruleFilters: ["MISSING_TRANSLATION"],
+    })
+    expect(output).toEqual([])
+  })
+
   it("skips SUPER missing-translation when a tilde placeholder is present", async () => {
     const text = [
       "1_0001",

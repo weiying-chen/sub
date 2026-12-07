@@ -817,11 +817,12 @@ export function parseNews(text: string): Segment[] {
 
     if (
       trimmed.startsWith('*/') &&
-      currentBlock === 'super' &&
+      (currentBlock === 'super' ||
+        (currentBlock === 'vo' && nextNonEmptyLine(lines, i + 1)?.trimmed === '~')) &&
       sourceBuffer.length > 0 &&
       targetBuffer.length === 0
     ) {
-      superActive = true
+      superActive = currentBlock === 'super'
       continue
     }
 

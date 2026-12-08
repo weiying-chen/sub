@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"
 import { mkdtemp, mkdir, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
@@ -28,9 +28,9 @@ function waitForOutput(
   })
 }
 
-describe("watch-all CLI", () => {
+describe("watch directory CLI", () => {
   it("checks a changed News file and keeps watching", async () => {
-    const root = await mkdtemp(join(tmpdir(), "watch-all-"))
+    const root = await mkdtemp(join(tmpdir(), "watch directory-"))
     const newsDir = join(root, "news")
     const filePath = join(newsDir, "body.txt")
     await mkdir(newsDir)
@@ -38,7 +38,7 @@ describe("watch-all CLI", () => {
 
     const child = spawn(
       process.execPath,
-      ["--import", "tsx", "src/cli/watchAll.ts", root],
+      ["--import", "tsx", "src/cli/watch.ts", root],
       {
         cwd: process.cwd(),
         env: { ...process.env, FORCE_COLOR: "0" },
@@ -63,14 +63,14 @@ describe("watch-all CLI", () => {
     }
   }, 10000)
 
-  it("promotes an edited project outside the recent set", async () => {
-    const root = await mkdtemp(join(tmpdir(), "watch-all-recent-"))
+  it("watches nested episodes without a project limit", async () => {
+    const root = await mkdtemp(join(tmpdir(), "watch directory-recent-"))
     const subsDir = join(root, "subs")
     const projects = ["older", "middle", "newest"]
     await mkdir(subsDir)
     for (const [index, project] of projects.entries()) {
-      const projectDir = join(subsDir, project)
-      await mkdir(projectDir)
+      const projectDir = join(subsDir, project, "episode")
+      await mkdir(projectDir, { recursive: true })
       await writeFile(join(projectDir, "episode.txt"), "Initial text.", "utf8")
       const modified = new Date(1_700_000_000_000 + index * 1000)
       await utimes(projectDir, modified, modified)
@@ -78,9 +78,9 @@ describe("watch-all CLI", () => {
 
     const child = spawn(
       process.execPath,
-      ["--import", "tsx", "src/cli/watchAll.ts", root],
+      ["--import", resolve("node_modules/tsx/dist/loader.mjs"), resolve("src/cli/watch.ts")],
       {
-        cwd: process.cwd(),
+        cwd: root,
         env: { ...process.env, FORCE_COLOR: "0" },
         stdio: "pipe",
       }
@@ -95,9 +95,9 @@ describe("watch-all CLI", () => {
 
     try {
       await waitForOutput(child, output, /Waiting for changes/)
-      const olderFile = join(subsDir, "older", "episode.txt")
+      const olderFile = join(subsDir, "older", "episode", "episode.txt")
       await writeFile(olderFile, "Updated text.", "utf8")
-      await waitForOutput(child, output, /watching .*older\/episode\.txt \(subs\)/)
+      await waitForOutput(child, output, /watching .*older\/episode\/episode\.txt \(subs\)/)
       expect(child.exitCode).toBeNull()
     } finally {
       child.kill("SIGTERM")

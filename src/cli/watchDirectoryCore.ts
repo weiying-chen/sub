@@ -4,7 +4,7 @@ import type { Metric } from '../analysis/types'
 import { parseSharedCliFlags } from './sharedArgs'
 import { resolveWatchProfile, type WatchProfile } from './watchProfiles'
 
-export type WatchAllArgs = {
+export type WatchDirectoryArgs = {
   rootPath: string
   type: string | null
   includeWarnings: boolean
@@ -13,15 +13,9 @@ export type WatchAllArgs = {
   maxCps: number | null
   minCps: number | null
   joinCompleteSentences: boolean
-  watchEntireTree: boolean
 }
 
-export type ProjectFolder = {
-  path: string
-  modifiedMs: number
-}
-
-export type WatchAllTarget = {
+export type WatchDirectoryTarget = {
   path: string
   type: WatchProfile['type']
 }
@@ -37,7 +31,7 @@ function hasExplicitType(argv: string[]): boolean {
   return argv.some((arg) => arg === '--type' || arg.startsWith('--type='))
 }
 
-export function parseWatchAllArgs(argv: string[]): WatchAllArgs {
+export function parseWatchDirectoryArgs(argv: string[]): WatchDirectoryArgs {
   const shared = parseSharedCliFlags(argv)
   const positionals = argv.filter(
     (arg, index) =>
@@ -53,19 +47,7 @@ export function parseWatchAllArgs(argv: string[]): WatchAllArgs {
     maxCps: shared.maxCps,
     minCps: shared.minCps,
     joinCompleteSentences: shared.joinCompleteSentences,
-    watchEntireTree: argv.includes('--all'),
   }
-}
-
-export function selectRecentProjectFolders(
-  folders: ProjectFolder[],
-  limit: number
-): string[] {
-  return folders
-    .filter(({ path }) => !basename(path).startsWith('.'))
-    .sort((left, right) => right.modifiedMs - left.modifiedMs)
-    .slice(0, limit)
-    .map(({ path }) => path)
 }
 
 function inferredProfileType(
@@ -84,11 +66,11 @@ function inferredProfileType(
   return null
 }
 
-export function resolveWatchAllTarget(
+export function resolveWatchDirectoryTarget(
   rootPath: string,
   changedPath: string,
   explicitType?: string | null
-): WatchAllTarget | null {
+): WatchDirectoryTarget | null {
   const absoluteRoot = resolve(rootPath)
   const absolutePath = resolve(changedPath)
   const relativePath = relative(absoluteRoot, absolutePath)

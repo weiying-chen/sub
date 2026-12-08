@@ -4,21 +4,20 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 import {
-  parseWatchAllArgs,
-  resolveWatchAllTarget,
-  selectRecentProjectFolders,
-} from "../src/cli/watchAllCore"
+  parseWatchDirectoryArgs,
+  resolveWatchDirectoryTarget,
+} from "../src/cli/watchDirectoryCore"
 
-describe("watch-all CLI", () => {
+describe("watch directory CLI", () => {
   it("uses the current directory when no root is provided", () => {
-    expect(parseWatchAllArgs([])).toMatchObject({
+    expect(parseWatchDirectoryArgs([])).toMatchObject({
       rootPath: ".",
     })
   })
 
   it("has a cwd-independent executable shebang", () => {
     const source = readFileSync(
-      new URL("../src/cli/watchAll.ts", import.meta.url),
+      new URL("../src/cli/watch.ts", import.meta.url),
       "utf8"
     )
     const firstLine = source.split(/\r?\n/, 1)[0]
@@ -30,7 +29,7 @@ describe("watch-all CLI", () => {
 
   it("parses a root and shared checker options", () => {
     expect(
-      parseWatchAllArgs([
+      parseWatchDirectoryArgs([
         "/work/text",
         "--no-warn",
         "--rule",
@@ -46,43 +45,11 @@ describe("watch-all CLI", () => {
       maxCps: null,
       minCps: null,
       joinCompleteSentences: false,
-      watchEntireTree: false,
     })
-  })
-
-  it("supports watching the entire tree explicitly", () => {
-    expect(parseWatchAllArgs(["/work/text", "--all"])).toMatchObject({
-      watchEntireTree: true,
-    })
-  })
-
-  it("selects the two most recently modified project folders", () => {
-    expect(
-      selectRecentProjectFolders(
-        [
-          { path: "/work/text/subs/older", modifiedMs: 10 },
-          { path: "/work/text/subs/newest", modifiedMs: 30 },
-          { path: "/work/text/subs/middle", modifiedMs: 20 },
-        ],
-        2
-      )
-    ).toEqual(["/work/text/subs/newest", "/work/text/subs/middle"])
-  })
-
-  it("ignores hidden folders when selecting recent projects", () => {
-    expect(
-      selectRecentProjectFolders(
-        [
-          { path: "/work/text/subs/.git", modifiedMs: 30 },
-          { path: "/work/text/subs/current", modifiedMs: 20 },
-        ],
-        2
-      )
-    ).toEqual(["/work/text/subs/current"])
   })
 
   it("supports an explicitly typed subtree", () => {
-    expect(parseWatchAllArgs(["/work/current", "--type", "news"])).toMatchObject({
+    expect(parseWatchDirectoryArgs(["/work/current", "--type", "news"])).toMatchObject({
       rootPath: "/work/current",
       type: "news",
     })
@@ -95,20 +62,20 @@ describe("watch-all CLI", () => {
     ["dramas/sy/episode.txt", "dramas"],
   ])("infers %s as %s", (relativePath, type) => {
     const root = "/work/text"
-    expect(resolveWatchAllTarget(root, join(root, relativePath))).toMatchObject({
+    expect(resolveWatchDirectoryTarget(root, join(root, relativePath))).toMatchObject({
       type,
     })
   })
 
   it("infers the profile when the root itself is a profile directory", () => {
     expect(
-      resolveWatchAllTarget("/work/text/news", "/work/text/news/body.txt")
+      resolveWatchDirectoryTarget("/work/text/news", "/work/text/news/body.txt")
     ).toMatchObject({ type: "news" })
   })
 
   it("uses an explicit profile for an arbitrary root", () => {
     expect(
-      resolveWatchAllTarget("/work/current", "/work/current/body.txt", "news")
+      resolveWatchDirectoryTarget("/work/current", "/work/current/body.txt", "news")
     ).toMatchObject({ type: "news" })
   })
 
@@ -120,6 +87,6 @@ describe("watch-all CLI", () => {
     "/work/outside/body.txt",
     "/work/text/news/body.docx",
   ])("ignores unsupported path %s", (path) => {
-    expect(resolveWatchAllTarget("/work/text", path)).toBeNull()
+    expect(resolveWatchDirectoryTarget("/work/text", path)).toBeNull()
   })
 })

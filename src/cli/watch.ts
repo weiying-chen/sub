@@ -1,3 +1,5 @@
+#!/usr/bin/env -S sh -c 'script=$(readlink -f "$1" 2>/dev/null || printf "%s" "$1"); shift; exec "$(dirname "$script")/../../node_modules/.bin/tsx" "$script" "$@"' sh
+import { stat } from 'node:fs/promises'
 import chokidar from 'chokidar'
 
 import type { Reporter } from './reporter'
@@ -6,13 +8,15 @@ import { normalizeRuleFilters } from './watchRuleFilters'
 import { shouldRunForWatchEvent } from './watchEvents'
 import { resolveWatchProfile } from './watchProfiles'
 import { createWatchReporter } from './watchReporter'
+import { watchDirectory } from './watchDirectory'
+import { parseWatchDirectoryArgs } from './watchDirectoryCore'
 
 type WatchOptions = {
   label?: string
 }
 
 // Parse CLI args once
-const USAGE = 'Usage: watch <file> [--type subs|news|dramas|docs|text] [--rule NAME] [--no-warn] [--baseline path] [--ignore-empty-lines] [--max-cps number] [--min-cps number] [--join-fragments-only]'
+const USAGE = 'Usage: watch [file|directory] [--once] [--type subs|news|dramas|docs|text]'
 
 // Usage: watch <file> [--type subs|news|dramas|docs|text] [--rule NAME] [--no-warn] [--baseline path] [--ignore-empty-lines] [--max-cps number] [--min-cps number]
 const args = process.argv.slice(2)
@@ -105,10 +109,18 @@ export async function watch(
 
 // --- CLI entry ---
 
-if (!filePath) {
+const directory = filePath ?? '.'
+if (!once && (await stat(directory).catch(() => null))?.isDirectory()) {
+  const options = parseWatchDirectoryArgs(args)
+  if (options.type && !resolveWatchProfile(options.type)) {
+    console.error(USAGE)
+    process.exit(1)
+  }
+  await watchDirectory(directory, options)
+} else if (!filePath || (await stat(filePath).catch(() => null))?.isDirectory()) {
   console.error(USAGE)
   process.exit(1)
-}
+} else {
 
 const profile = resolveWatchProfile(type)
 
@@ -145,4 +157,5 @@ if (once) {
   }
 } else {
   void watch(filePath, reporter, { label })
+}
 }

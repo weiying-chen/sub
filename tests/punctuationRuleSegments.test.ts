@@ -802,19 +802,23 @@ describe("punctuationRule (segments)", () => {
     })
   })
 
-  it("does not check capitalization across a plain empty line", () => {
+  it.each([
+    ["00:00:02:00", 1],
+    ["00:00:02:01", 0],
+  ])("checks lowercase across a blank only when cues touch (%s)", (start, count) => {
     const text = [
       "00:00:01:00\t00:00:02:00\t第一段",
       "This sentence ends.",
       "",
-      "00:00:02:00\t00:00:03:00\t第二段",
+      `${start}\t00:00:03:00\t第二段`,
       "lowercase text in a separate block.",
     ].join("\n")
 
     const metrics = analyzeTextByType(text, "subs", [punctuationRule()])
     const findings = metrics.filter((m) => m.type === "PUNCTUATION")
 
-  expect(findings).toHaveLength(0)
+    expect(findings).toHaveLength(count)
+    if (count) expect(findings[0]).toMatchObject({ ruleCode: "LOWERCASE_AFTER_PERIOD" })
   })
 
   it("flags bare missing punctuation before a plain empty line", () => {

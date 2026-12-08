@@ -534,17 +534,18 @@ function collectMetrics(
     const prevIsParentheticalExempt = parentheticalCueExemptions.has(j)
     const nextIsParentheticalExempt = parentheticalCueExemptions.has(j + 1)
 
-    if (hasEmptyLineBetween(src, prev.translationIndex, next.tsIndex)) {
+    const hasBlankBreak = hasEmptyLineBetween(src, prev.translationIndex, next.tsIndex)
+    if (hasBlankBreak) {
       if (
         !prevIsParentheticalExempt &&
         !endsAnyBoundaryPunctuation(prev.text)
       ) {
         addRule4Metric(prev, metrics, reportedRule4)
       }
-      continue
+      if (!usesTimestampCues || !prev.end || prev.end !== next.start) continue
     }
 
-    if (isSameTextWithAddedTerminal(prev.text, next.text)) {
+    if (!hasBlankBreak && isSameTextWithAddedTerminal(prev.text, next.text)) {
       addRule4Metric(prev, metrics, reportedRule4)
       continue
     }
@@ -610,6 +611,9 @@ function collectMetrics(
         prevTimestamp: cueTimestamp(prev) || undefined,
       })
     }
+
+    // A blank still separates blocks for all other cue-pair checks.
+    if (hasBlankBreak) continue
 
     if (
       !prevIsParentheticalExempt &&

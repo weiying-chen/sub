@@ -7,7 +7,7 @@ import { findMarkerScope } from './markerScope'
 import { runAnalysis } from './runAnalysis'
 import { formatCliFindingValue } from './findingValueFormat'
 import { formatCliNumber } from './numberFormat'
-import { DEFAULT_MAX_CPS, DEFAULT_MIN_CPS } from '../shared/cps'
+import { DEFAULT_MAX_CPS, DEFAULT_MIN_CPS, NEWS_MIN_CPS } from '../shared/cps'
 import { readTextFile } from './readTextFile'
 
 // --- ANSI colors (use terminal theme palette) ---
@@ -276,7 +276,11 @@ async function printReport(
     ignoreEmptyLines: options.ignoreEmptyLines,
     includeWarnings: options.includeWarnings,
     maxCps: options.maxCps ?? DEFAULT_MAX_CPS,
-    minCps: options.minCps ?? DEFAULT_MIN_CPS,
+    minCps:
+      options.minCps ??
+      ((options.analysisType ?? 'subs') === 'news'
+        ? NEWS_MIN_CPS
+        : DEFAULT_MIN_CPS),
     maxChars: options.maxChars,
     joinCompleteSentences: options.joinCompleteSentences,
   })) as Finding[]

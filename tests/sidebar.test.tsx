@@ -937,6 +937,8 @@ describe("Sidebar", () => {
     fireEvent.click(ui.getByRole("button", { name: "Open rules modal" }))
 
     expect(ui.getByLabelText("Max CPS")).toBeEnabled()
+    expect(ui.getByLabelText("Min CPS")).toBeEnabled()
+    expect((ui.getByLabelText("Min CPS") as HTMLInputElement).value).toBe("14")
     expect((ui.getByLabelText("Max chars") as HTMLInputElement).value).toBe("45")
   })
 

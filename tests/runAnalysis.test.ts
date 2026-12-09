@@ -656,6 +656,28 @@ describe("runAnalysis output", () => {
     )
   })
 
+  it("warns when timed news VO is below 14 CPS", async () => {
+    const text = [
+      "0130-0142",
+      "這是一段旁白。",
+      "This narration is short.",
+    ].join("\n")
+
+    const output = (await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+      ruleFilters: ["MIN_CPS"],
+    })) as Metric[]
+
+    expect(output).toContainEqual(
+      expect.objectContaining({
+        type: "MIN_CPS",
+        minCps: 14,
+        durationFrames: 360,
+      })
+    )
+  })
+
   it("reads a SUPER duration followed by a speaker name", async () => {
     const text = [
       "(2)Mom Yorn",

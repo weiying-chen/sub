@@ -7,6 +7,7 @@ import { docsPunctuationRule } from './docsPunctuationRule'
 import { quoteStyleRule } from './quoteStyleRule'
 import { maxCharsRule } from './maxCharsRule'
 import { maxCpsRule } from './maxCpsRule'
+import { minCpsRule } from './minCpsRule'
 import { missingTranslationRule } from './missingTranslationRule'
 import { newsMarkerRule } from './newsMarkerRule'
 import { numberStyleRule } from './numberStyleRule'
@@ -23,6 +24,7 @@ import { leadingWhitespaceRule } from './leadingWhitespaceRule'
 import { percentStyleRule } from './percentStyleRule'
 import { translationOutsideRangeRule } from './translationOutsideRangeRule'
 import { DEFAULT_MAX_CHARS, NEWS_MAX_CHARS } from '../shared/maxChars'
+import { NEWS_MIN_CPS } from '../shared/cps'
 
 export type AnalysisRuleSet = 'findings' | 'metrics'
 export type AnalysisOutputMode = 'metrics' | 'findings'
@@ -136,6 +138,7 @@ function buildRules(options: BuildAnalysisOutputOptions) {
     const enabled = enabledRuleTypes ? new Set<Metric['type']>(enabledRuleTypes) : null
     const rules = []
     const maxCharsLimit = Math.max(1, maxChars ?? NEWS_MAX_CHARS)
+    const newsMinCps = minCps ?? NEWS_MIN_CPS
     if (!enabled || enabled.has('MAX_CPS')) {
       rules.push(
         filterSegments(
@@ -145,6 +148,17 @@ function buildRules(options: BuildAnalysisOutputOptions) {
               typeof segment.startFrames === 'number' &&
               typeof segment.endFrames === 'number'),
           maxCpsRule(maxCps, minCps)
+        )
+      )
+    }
+    if (!enabled || enabled.has('MIN_CPS')) {
+      rules.push(
+        filterSegments(
+          (segment) =>
+            segment.blockType === 'vo' &&
+            typeof segment.startFrames === 'number' &&
+            typeof segment.endFrames === 'number',
+          minCpsRule(maxCps, newsMinCps)
         )
       )
     }

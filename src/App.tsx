@@ -26,6 +26,7 @@ import { mergedRunTranslationIndices, parseBlockAt, type LineSource } from "./sh
 import { sampleSubtitles } from "./fixtures/subtitles"
 import { RULE_MODAL_EXPLANATIONS } from "./shared/wording"
 import { MAX_CPS, MIN_CPS } from "./shared/subtitles"
+import { NEWS_MIN_CPS } from "./shared/cps"
 import { DEFAULT_MAX_CHARS, NEWS_MAX_CHARS } from "./shared/maxChars"
 import capitalizationTermsText from "../capitalization-terms.txt?raw"
 import punctuationAbbreviationsText from "../punctuation-abbreviations.txt?raw"
@@ -39,6 +40,7 @@ const MODE_STORAGE_KEY = "subs.analysisType"
 const EDITOR_TEXT_STORAGE_KEY = "subs.editorText"
 const MAX_CPS_STORAGE_KEY = "subs.maxCps"
 const MIN_CPS_STORAGE_KEY = "subs.minCps"
+const NEWS_MIN_CPS_STORAGE_KEY = "subs.minCps.news"
 const MAX_CHARS_STORAGE_KEY = "subs.maxChars"
 const NEWS_MAX_CHARS_STORAGE_KEY = "subs.maxChars.news"
 const JOIN_COMPLETE_SENTENCES_STORAGE_KEY = "subs.joinCompleteSentences"
@@ -133,6 +135,7 @@ const APPLICABLE_RULE_TYPES_BY_ANALYSIS_TYPE: Record<AppAnalysisType, Set<Findin
   ]),
   news: new Set<Finding["type"]>([
     "MAX_CPS",
+    "MIN_CPS",
     "MAX_CHARS",
     "MISSING_TRANSLATION",
     "NEWS_MARKER",
@@ -163,6 +166,7 @@ const DEFAULT_UI_ENABLED_RULE_TYPES_BY_ANALYSIS_TYPE: Record<AppAnalysisType, Fi
   ],
   news: [
     "MAX_CPS",
+    "MIN_CPS",
     "MAX_CHARS",
     "MISSING_TRANSLATION",
     "NEWS_MARKER",
@@ -619,6 +623,9 @@ export default function App({
   const [value, setValue] = useState(() => loadStoredEditorText())
   const [maxCps, setMaxCps] = useState(() => loadStoredCpsThreshold(MAX_CPS_STORAGE_KEY, MAX_CPS))
   const [minCps, setMinCps] = useState(() => loadStoredCpsThreshold(MIN_CPS_STORAGE_KEY, MIN_CPS))
+  const [newsMinCps, setNewsMinCps] = useState(() =>
+    loadStoredCpsThreshold(NEWS_MIN_CPS_STORAGE_KEY, NEWS_MIN_CPS)
+  )
   const [maxChars, setMaxChars] = useState(() =>
     loadStoredCpsThreshold(MAX_CHARS_STORAGE_KEY, DEFAULT_MAX_CHARS)
   )
@@ -630,6 +637,9 @@ export default function App({
   )
   const [maxCpsDraft, setMaxCpsDraft] = useState(() => String(loadStoredCpsThreshold(MAX_CPS_STORAGE_KEY, MAX_CPS)))
   const [minCpsDraft, setMinCpsDraft] = useState(() => String(loadStoredCpsThreshold(MIN_CPS_STORAGE_KEY, MIN_CPS)))
+  const [newsMinCpsDraft, setNewsMinCpsDraft] = useState(() =>
+    String(loadStoredCpsThreshold(NEWS_MIN_CPS_STORAGE_KEY, NEWS_MIN_CPS))
+  )
   const [maxCharsDraft, setMaxCharsDraft] = useState(() =>
     String(loadStoredCpsThreshold(MAX_CHARS_STORAGE_KEY, DEFAULT_MAX_CHARS))
   )
@@ -691,9 +701,10 @@ export default function App({
     if (typeof window === "undefined") return
     window.localStorage.setItem(MAX_CPS_STORAGE_KEY, String(maxCps))
     window.localStorage.setItem(MIN_CPS_STORAGE_KEY, String(minCps))
+    window.localStorage.setItem(NEWS_MIN_CPS_STORAGE_KEY, String(newsMinCps))
     window.localStorage.setItem(MAX_CHARS_STORAGE_KEY, String(maxChars))
     window.localStorage.setItem(NEWS_MAX_CHARS_STORAGE_KEY, String(newsMaxChars))
-  }, [maxCps, minCps, maxChars, newsMaxChars])
+  }, [maxCps, minCps, newsMinCps, maxChars, newsMaxChars])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -720,6 +731,10 @@ export default function App({
   useEffect(() => {
     setMinCpsDraft(String(minCps))
   }, [minCps])
+
+  useEffect(() => {
+    setNewsMinCpsDraft(String(newsMinCps))
+  }, [newsMinCps])
 
   useEffect(() => {
     setMaxCharsDraft(String(maxChars))
@@ -766,8 +781,9 @@ export default function App({
   }, [])
 
   const handleMinCpsChange = useCallback((raw: string) => {
-    setMinCpsDraft(raw)
-  }, [])
+    if (analysisType === "news") setNewsMinCpsDraft(raw)
+    else setMinCpsDraft(raw)
+  }, [analysisType])
 
   const handleMaxCharsChange = useCallback((raw: string) => {
     if (analysisType === "news") setNewsMaxCharsDraft(raw)
@@ -781,24 +797,30 @@ export default function App({
       return
     }
 
-    const nextMin = minCps > parsed ? parsed : minCps
+    const activeMin = analysisType === "news" ? newsMinCps : minCps
+    const nextMin = activeMin > parsed ? parsed : activeMin
     suppressFindingMotionForRuleChange()
     setMaxCps(parsed)
-    setMinCps(nextMin)
-  }, [maxCpsDraft, maxCps, minCps, suppressFindingMotionForRuleChange])
+    if (analysisType === "news") setNewsMinCps(nextMin)
+    else setMinCps(nextMin)
+  }, [analysisType, maxCpsDraft, maxCps, minCps, newsMinCps, suppressFindingMotionForRuleChange])
 
   const commitMinCpsDraft = useCallback(() => {
-    const parsed = Number(minCpsDraft)
+    const activeDraft = analysisType === "news" ? newsMinCpsDraft : minCpsDraft
+    const activeMin = analysisType === "news" ? newsMinCps : minCps
+    const parsed = Number(activeDraft)
     if (!Number.isFinite(parsed) || parsed <= 0) {
-      setMinCpsDraft(String(minCps))
+      if (analysisType === "news") setNewsMinCpsDraft(String(activeMin))
+      else setMinCpsDraft(String(activeMin))
       return
     }
 
     const nextMax = maxCps < parsed ? parsed : maxCps
     suppressFindingMotionForRuleChange()
-    setMinCps(parsed)
+    if (analysisType === "news") setNewsMinCps(parsed)
+    else setMinCps(parsed)
     setMaxCps(nextMax)
-  }, [minCpsDraft, minCps, maxCps, suppressFindingMotionForRuleChange])
+  }, [analysisType, minCpsDraft, newsMinCpsDraft, minCps, newsMinCps, maxCps, suppressFindingMotionForRuleChange])
 
   const commitMaxCharsDraft = useCallback(() => {
     const activeDraft = analysisType === "news" ? newsMaxCharsDraft : maxCharsDraft
@@ -825,6 +847,8 @@ export default function App({
 
   const activeMaxChars = analysisType === "news" ? newsMaxChars : maxChars
   const activeMaxCharsDraft = analysisType === "news" ? newsMaxCharsDraft : maxCharsDraft
+  const activeMinCps = analysisType === "news" ? newsMinCps : minCps
+  const activeMinCpsDraft = analysisType === "news" ? newsMinCpsDraft : minCpsDraft
 
   const rawRuleOutputs = useMemo<Metric[]>(() => {
     return buildAnalysisOutput({
@@ -834,7 +858,7 @@ export default function App({
       output: "metrics",
       enabledRuleTypes: analysisEnabledRuleTypes,
       maxCps,
-      minCps,
+      minCps: activeMinCps,
       maxChars: activeMaxChars,
       joinCompleteSentences,
       capitalizationTerms,
@@ -842,7 +866,7 @@ export default function App({
       properNouns,
       abbreviations: punctuationAbbreviations,
     }) as Metric[]
-  }, [value, analysisEnabledRuleTypes, maxCps, minCps, activeMaxChars, joinCompleteSentences, analysisType])
+  }, [value, analysisEnabledRuleTypes, maxCps, activeMinCps, activeMaxChars, joinCompleteSentences, analysisType])
 
   const findings = useMemo<Finding[]>(() => {
     return getFindings(rawRuleOutputs, { includeWarnings })
@@ -865,7 +889,7 @@ export default function App({
       output: "metrics",
       enabledRuleTypes: enabledMetricTypes,
       maxCps,
-      minCps,
+      minCps: activeMinCps,
       maxChars: activeMaxChars,
       joinCompleteSentences,
       capitalizationTerms,
@@ -873,7 +897,7 @@ export default function App({
       properNouns,
       abbreviations: punctuationAbbreviations,
     }) as Metric[]
-  }, [value, maxCps, minCps, activeMaxChars, joinCompleteSentences, analysisType])
+  }, [value, maxCps, activeMinCps, activeMaxChars, joinCompleteSentences, analysisType])
 
   useEffect(() => {
     console.log("[analysis] cps metrics", cpsMetrics)
@@ -1252,7 +1276,7 @@ export default function App({
                             type="number"
                             min={0.1}
                             step={0.1}
-                            value={minCpsDraft}
+                            value={activeMinCpsDraft}
                             aria-label="Min CPS"
                             placeholder="Min CPS"
                             disabled={

@@ -23,7 +23,7 @@ function getPreviousValidMarker(
 ): NewsMarker | null {
   for (let i = segmentIndex - 1; i >= 0; i -= 1) {
     const marker = segments[i]?.marker
-    if (marker?.valid) return marker
+    if (marker?.valid && marker.index != null) return marker
   }
   return null
 }
@@ -49,6 +49,8 @@ export function newsMarkerRule(): SegmentRule {
       } satisfies NewsMarkerMetric)
       return metrics
     }
+
+    if (marker.index == null) return metrics
 
     const prev = getPreviousValidMarker(segments, segmentIndex)
     if (!prev) return metrics

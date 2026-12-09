@@ -139,7 +139,11 @@ function buildRules(options: BuildAnalysisOutputOptions) {
     if (!enabled || enabled.has('MAX_CPS')) {
       rules.push(
         filterSegments(
-          (segment) => segment.blockType === 'super',
+          (segment) =>
+            segment.blockType === 'super' ||
+            (segment.blockType === 'vo' &&
+              typeof segment.startFrames === 'number' &&
+              typeof segment.endFrames === 'number'),
           maxCpsRule(maxCps, minCps)
         )
       )

@@ -14,6 +14,7 @@ export type NewsMarker = {
   lineIndex: number
   index: number | null
   time: number | null
+  endTime: number | null
   valid: boolean
 }
 
@@ -606,6 +607,13 @@ export function parseNews(text: string): Segment[] {
             endFrames: currentSuperDuration.seconds * FPS,
           }
         : {}),
+      ...(currentBlock === 'vo' && currentMarker?.endTime != null
+        ? {
+            tsIndex: currentMarker.lineIndex,
+            startFrames: newsTimecodeToSeconds(currentMarker.time!) * FPS,
+            endFrames: newsTimecodeToSeconds(currentMarker.endTime) * FPS,
+          }
+        : {}),
     })
     sourceBuffer = []
     targetBuffer = []
@@ -1002,15 +1010,28 @@ function isReferenceUrlLine(trimmed: string): boolean {
 }
 
 function parseNewsMarker(text: string, lineIndex: number): NewsMarker | null {
+  const bareRange = /^([0-9]{4})-([0-9]{4})$/.exec(text)
+  if (bareRange) {
+    return {
+      raw: text,
+      lineIndex,
+      index: null,
+      time: Number(bareRange[1]),
+      endTime: Number(bareRange[2]),
+      valid: true,
+    }
+  }
+
   if (!/^\S+_\S+$/.test(text)) return null
 
-  const match = /^(\d+)_([0-9]{4})$/.exec(text)
+  const match = /^(\d+)_([0-9]{4})(?:-([0-9]{4}))?$/.exec(text)
   if (!match) {
     return {
       raw: text,
       lineIndex,
       index: null,
       time: null,
+      endTime: null,
       valid: false,
     }
   }
@@ -1020,8 +1041,14 @@ function parseNewsMarker(text: string, lineIndex: number): NewsMarker | null {
     lineIndex,
     index: Number(match[1]),
     time: Number(match[2]),
+    endTime: match[3] == null ? null : Number(match[3]),
     valid: true,
   }
+}
+
+function newsTimecodeToSeconds(timecode: number): number {
+  const padded = String(timecode).padStart(4, '0')
+  return Number(padded.slice(0, -2)) * 60 + Number(padded.slice(-2))
 }
 
 function isNewsSourceLine(text: string): boolean {

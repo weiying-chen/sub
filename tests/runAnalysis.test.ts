@@ -678,6 +678,27 @@ describe("runAnalysis output", () => {
     )
   })
 
+  it("accepts an en dash in a timed news VO range", async () => {
+    const text = [
+      "0130–0142",
+      "這是一段旁白。",
+      "This narration is short.",
+    ].join("\n")
+
+    const output = (await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+      ruleFilters: ["MIN_CPS"],
+    })) as Metric[]
+
+    expect(output).toContainEqual(
+      expect.objectContaining({
+        type: "MIN_CPS",
+        durationFrames: 360,
+      })
+    )
+  })
+
   it("reads a SUPER duration followed by a speaker name", async () => {
     const text = [
       "(2)Mom Yorn",

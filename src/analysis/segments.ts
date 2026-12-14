@@ -1010,7 +1010,7 @@ function isReferenceUrlLine(trimmed: string): boolean {
 }
 
 function parseNewsMarker(text: string, lineIndex: number): NewsMarker | null {
-  const bareRange = /^([0-9]{4})-([0-9]{4})$/.exec(text)
+  const bareRange = /^([0-9]{4})[-–]([0-9]{4})$/.exec(text)
   if (bareRange) {
     return {
       raw: text,
@@ -1024,7 +1024,7 @@ function parseNewsMarker(text: string, lineIndex: number): NewsMarker | null {
 
   if (!/^\S+_\S+$/.test(text)) return null
 
-  const match = /^(\d+)_([0-9]{4})(?:-([0-9]{4}))?$/.exec(text)
+  const match = /^(\d+)_([0-9]{4})(?:[-–]([0-9]{4}))?$/.exec(text)
   if (!match) {
     return {
       raw: text,

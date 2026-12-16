@@ -223,6 +223,21 @@ describe("parseNews", () => {
     ])
   })
 
+  it("keeps a multiline parenthesized question and its reply in the SUPER", () => {
+    const target = ["(How do you feel about getting", "the blankets today?)", "Very good."]
+    const segments = parseNews([
+      "(10秒 Speaker Name)433",
+      "/*SUPER:",
+      "受訪者｜人物//",
+      "今天拿到毛毯感覺如何",
+      "*/",
+      ...target,
+    ].join("\n"))
+
+    expect(segments.map(({ blockType, translation }) => ({ blockType, translation })))
+      .toEqual([{ blockType: "super", translation: target.join(" ") }])
+  })
+
   it("treats parenthesized English lines as SUPER translations", () => {
     const text = [
       "/*SUPER:",

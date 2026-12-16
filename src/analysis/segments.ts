@@ -926,8 +926,9 @@ function isNewsTranslationLine(text: string, allowParenthesized: boolean): boole
 
   const asciiWrapped = trimmed.startsWith('(') && trimmed.endsWith(')')
   const fullWidthWrapped = trimmed.startsWith('（') && trimmed.endsWith('）')
-  if (!asciiWrapped && !fullWidthWrapped) return false
-  const inner = trimmed.slice(1, -1).trim()
+  const opensMultilineQuestion = /^[(（][^）)]+$/.test(trimmed)
+  if (!asciiWrapped && !fullWidthWrapped && !opensMultilineQuestion) return false
+  const inner = trimmed.slice(1, opensMultilineQuestion ? undefined : -1).trim()
   return inner !== '' && isEnglishLikeLine(inner)
 }
 

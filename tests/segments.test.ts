@@ -238,6 +238,20 @@ describe("parseNews", () => {
       .toEqual([{ blockType: "super", translation: target.join(" ") }])
   })
 
+  it("reads a named SUPER duration even with trailing numeric metadata", () => {
+    const segments = parseNews([
+      "(10秒 Speaker Name)433",
+      "/*SUPER:",
+      "受訪者｜人物//",
+      "*/",
+      "Thanks for the blankets.",
+    ].join("\n"))
+
+    expect(segments).toMatchObject([
+      { blockType: "super", startFrames: 0, endFrames: 300 },
+    ])
+  })
+
   it("treats parenthesized English lines as SUPER translations", () => {
     const text = [
       "/*SUPER:",

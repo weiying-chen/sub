@@ -1048,6 +1048,23 @@ describe("runAnalysis output", () => {
     ).toBe(false)
   })
 
+  it("checks number style in English PEOPLE lines but not the source label", async () => {
+    const text = [
+      "PEOPLE:",
+      "第6里里長｜人物",
+      "Alex Wang",
+      "Coordinator for 3 teams",
+    ].join("\n")
+
+    const output = await runAnalysis(text, {
+      type: "news",
+      mode: "findings",
+      ruleFilters: ["NUMBER_STYLE"],
+    })
+
+    expect(output).toMatchObject([{ type: "NUMBER_STYLE", token: "3", lineIndex: 3 }])
+  })
+
   it("allows official PEOPLE titles in title case", async () => {
     const text = [
       "PEOPLE:",

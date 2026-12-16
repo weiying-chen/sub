@@ -727,6 +727,9 @@ export function numberStyleRule(
       const candidates = ctx.segment.targetLines
       if (candidates.length === 0) return []
       return candidates.flatMap((candidate, candidateIndex) => {
+        if (ctx.segment.blockType === 'people' && candidate.lineIndex === ctx.segment.lineIndex) {
+          return []
+        }
         const quoteInfo = quoteTracker.inspect(candidate.lineText)
         const previousCandidateText = getPreviousDistinctTargetText(
           ctx,

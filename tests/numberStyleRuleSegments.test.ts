@@ -176,9 +176,11 @@ describe("numberStyleRule (segments)", () => {
     expect(findings).toHaveLength(0)
   })
 
-  it("ignores digits following an abbreviated number label", () => {
-    const translation =
-      "In Ward No. 1, over 400 riverside homes were destroyed."
+  it.each([
+    "In Ward No. 1, over 400 riverside homes were destroyed.",
+    "Ward 6 Chairperson",
+    "Volunteers visited Ward 3.",
+  ])("ignores ward identifiers in %s", (translation) => {
     const segments = [{
       lineIndex: 0,
       translation,
